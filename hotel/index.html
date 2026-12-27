@@ -3,41 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel Vinte, Lisbon | Pick a window, book a room</title>
-<meta name="description" content="Twenty rooms in Lisbon, one behind each window. Open curtains are free on your night. Climb in and take the key.">
+<title>Hotel Dez, Lisbon | Pull the sheet, see the room</title>
+<meta name="description" content="Ten rooms in Lisbon under clean sheets. Pull one off, see the room and book your nights.">
 <link rel="canonical" href="https://shop.graphmytrade.com/hotel/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Hotel Vinte. Pick a window.">
-<meta property="og:description" content="Open curtains are free tonight.">
+<meta property="og:title" content="Hotel Dez. Pull the sheet.">
+<meta property="og:description" content="Ten rooms in Lisbon under clean sheets.">
 <meta property="og:image" content="https://shop.graphmytrade.com/hotel/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="a800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="g.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="hotel.css">
 </head>
 <body>
 <main>
-<div id="street">
-<canvas id="sky" aria-hidden="true"></canvas>
-<div id="house"><div class="roof"></div><div id="front"><h1><span>Hotel</span> Vinte</h1><div id="grid" role="group" aria-label="Rooms"></div></div></div>
-<form id="when" onsubmit="return false">
-<div class="day"><button type="button" id="prev" aria-label="One day earlier">&#8592;</button><label for="d"><b id="date"></b><span id="free" aria-live="polite"></span></label><button type="button" id="next" aria-label="One day later">&#8594;</button></div>
-<input type="range" id="d" min="0" max="60" step="0.02" value="0">
-<div class="step"><span>Nights</span><button type="button" data-k="nights" data-v="-1" aria-label="Fewer nights">&minus;</button><b id="nights">2</b><button type="button" data-k="nights" data-v="1" aria-label="More nights">+</button></div>
-<div class="step"><span>Guests</span><button type="button" data-k="guests" data-v="-1" aria-label="Fewer guests">&minus;</button><b id="guests">2</b><button type="button" data-k="guests" data-v="1" aria-label="More guests">+</button></div>
-</form>
+<section id="stage">
+<div id="view"><img id="photo" src="r0.webp" alt=""><canvas id="linen" aria-hidden="true"></canvas><p id="hush" role="status"></p></div>
+<div id="desk">
+<div class="what"><h1 id="name">Hotel Dez</h1><p id="text">Ten rooms in Lisbon. Pull the sheet.</p></div>
+<div class="nights"><button type="button" id="dates" aria-expanded="false"><span id="from"></span><i>to</i><span id="to"></span></button><button type="button" id="guests"><span id="g">2 guests</span></button></div>
+<div class="pay"><p id="cost"></p><button type="button" id="book">Show me a room</button></div>
+<nav id="rooms" aria-label="Rooms"></nav>
 </div>
-<section id="inside" aria-hidden="true"><img id="photo" alt=""><button id="out" type="button">Climb out</button>
-<form class="note" id="book"><h2 id="rn"></h2><p id="rt"></p><dl id="bill"></dl><label class="tick"><input type="checkbox" id="bf" checked>Breakfast, €12 each a day</label><label for="who">Name for the door</label><input id="who" autocomplete="name" maxlength="24" required><button class="go">Take the key</button></form>
-<div id="hook" aria-live="polite" hidden><div id="key"><svg viewBox="0 0 200 470" width="200" height="470" aria-hidden="true"><defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#8a5f17"/><stop offset=".35" stop-color="#f3d27a"/><stop offset=".6" stop-color="#c8952f"/><stop offset="1" stop-color="#6d4710"/></linearGradient></defs><circle cx="100" cy="26" r="20" fill="none" stroke="#9aa0a4" stroke-width="5"/><g fill="url(#b)"><path d="M100 40c-34 0-52 24-52 48s20 46 42 48v170h20V136c22-2 42-24 42-48s-18-48-52-48zm0 20c20 0 31 13 31 28s-14 29-31 29-31-14-31-29 11-28 31-28z" fill-rule="evenodd"/><path d="M110 236h34v16h-14v14h14v18h-34zM84 146h32v12H84z"/></g></svg><div id="tag"><b></b><span></span></div></div>
-<div class="note" id="done"><h2></h2><p></p><button class="go" id="ics" type="button">Add to my calendar</button><button class="plain" id="home" type="button">Back to the street</button></div></div>
+<div id="cal" hidden></div>
+<form id="who" hidden><label for="n">What name do we stitch on it?</label><input id="n" maxlength="14" autocomplete="given-name" required><button>Stitch it</button><button type="button" id="no">Not yet</button></form>
 </section>
-<section class="more">
-<article><img src="breakfast.webp" width="1400" height="933" loading="lazy" alt="Waffles, berries, oranges and coffee on a table"><h2>Breakfast until noon</h2><p>Bread from two doors down, fruit from the market, eggs if you ask.</p></article>
-<article><img src="tram.webp" width="1400" height="924" loading="lazy" alt="A yellow tram climbing a street in Lisbon"><h2>The tram stops outside</h2><p>It is loud at seven. Rooms on the top floor hear it least.</p></article>
-<article><img src="roofs.webp" width="1400" height="729" loading="lazy" alt="Tiled roofs of Lisbon"><h2>The roof is yours too</h2><p>Six chairs, a lemon tree and the river. The door is never locked.</p></article>
-<footer><p>Sample site by <a href="../work/">Jinson George</a>. Hotel Vinte is not a real hotel, so no room is held and nothing is charged.</p><p>Photos: StockSnap, CC0</p></footer>
-</section>
+<section class="band one"><img src="breakfast.webp" width="1400" height="933" loading="lazy" alt="Waffles, berries, oranges and coffee on a table"><div><h2>Breakfast is late here</h2><p>Eight until noon. Bread from two doors down, eggs if you ask, and nobody clears your cup.</p></div></section>
+<section class="band two"><div><h2>Yellow tram, outside the door</h2><p>It is loud at seven. Ask for a room at the back if you sleep lightly.</p></div><img src="tram.webp" width="1400" height="924" loading="lazy" alt="A yellow tram climbing a street in Lisbon"></section>
+<section class="roof"><img src="roofs.webp" width="1400" height="729" loading="lazy" alt="Tiled roofs of Lisbon"><h2>The roof has six chairs</h2></section>
+<footer><p>Sample site by <a href="../work/">Jinson George</a>. Hotel Dez is not a real hotel. No room is held and nothing is charged.</p><p>Photos: StockSnap, CC0</p></footer>
 </main>
-<script src="hotel.js" defer></script>
+<script src="hotel.min.js" defer></script>
 </body>
 </html>

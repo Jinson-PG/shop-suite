@@ -38,7 +38,7 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 
 | Folder | What it is | How it works |
 | :--- | :--- | :--- |
-| [`hotel/`](https://shop.graphmytrade.com/hotel/) | Hotel room booking | Each window is a room. Plain JavaScript and CSS, tiles and sky drawn on canvas |
+| [`hotel/`](https://shop.graphmytrade.com/hotel/) | Hotel room booking | Every room is under a sheet. Cloth simulation and embroidery in JavaScript, lit with Three.js. Source in `hotel/app.js` |
 | [`teeth/`](https://shop.graphmytrade.com/teeth/) | Landing page for a dentist | 3D teeth you can brush, made with Three.js. Source in `teeth/app.js` |
 | [`press/`](https://shop.graphmytrade.com/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |
 | [`knit/`](https://shop.graphmytrade.com/knit/) | Landing page for a wool brand | A WebGL shader draws every stitch. Scrolling unravels the page |
