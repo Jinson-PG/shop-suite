@@ -1,5 +1,5 @@
 @font-face{font-family:Tenor;src:url(tenor.woff2);font-display:swap}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}
 :root{--ink:#183a68;--sky:#1d5fa8}
 body{margin:0;background:#fdfdfc;color:var(--ink);font:400 20px/1.5 Tenor,Optima,Candara,sans-serif;overflow-x:clip}
 h1,h2,p,dl,dd{margin:0;font-weight:400}a{color:inherit}

@@ -20,7 +20,7 @@ function goals(s, n) {
 function draw() {
   const now = performance.now(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
   const d = c.width / W; const iw = loaf.width; const ih = loaf.height; const n = slices.length;
-  const room = small ? { w: W * 0.8, h: H * 0.42, y: H * 0.44 } : { w: W * 0.52, h: H * 0.66, y: H * 0.5 };
+  const room = small ? { w: W * 0.8, h: H * 0.4, y: H * (H < 720 ? 0.47 : 0.44) } : { w: W * 0.52, h: H * 0.66, y: H * 0.5 };
   const k = Math.min(room.w / iw, room.h / ih); const L = iw * k; const T = ih * k; let moving = false;
   g.setTransform(d, 0, 0, d, 0, 0); const half = SIZE[st.size] < 1 && n === 1;
   slices.forEach((s) => {
