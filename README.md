@@ -38,6 +38,7 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 
 | Folder | What it is | How it works |
 | :--- | :--- | :--- |
+| [`invoice/`](https://shop.graphmytrade.com/invoice/) | Counterfoil, a free invoice maker | You type on the invoice itself. Writes the PDF in the browser with pdf-lib, keeps everything in the browser, works offline. Source in `invoice/src`, with tests for the sums |
 | [`hotel/`](https://shop.graphmytrade.com/hotel/) | Hotel room booking | Every room is under a sheet. Cloth simulation and embroidery in JavaScript, lit with Three.js. Source in `hotel/app.js` |
 | [`teeth/`](https://shop.graphmytrade.com/teeth/) | Landing page for a dentist | 3D teeth you can brush, made with Three.js. Source in `teeth/app.js` |
 | [`press/`](https://shop.graphmytrade.com/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |

@@ -43,11 +43,12 @@ input::placeholder{font:400 20px Hind,Arial,sans-serif;color:#5c5a52}
 .pasted{position:relative;z-index:3;background:#d9d3c4 url(s/white_rough_plaster_d.webp);background-size:900px;padding:110px max(20px,calc(50% - 660px)) 120px;display:grid;grid-template-columns:repeat(12,1fr);gap:56px 40px;align-items:start}
 .pasted h2{grid-column:1/-1;font:400 clamp(48px,9vw,132px)/.9 Shrikhand,serif;color:#1d3f8a;text-shadow:.012em .012em #f2c230,.024em .024em #f2c230,.036em .036em #f2c230,.048em .048em #f2c230}
 .po{position:relative;display:block;background:var(--p);padding:14px 14px 18px;text-decoration:none;box-shadow:0 2px 5px #0007;transform:rotate(var(--r));transition:transform .4s cubic-bezier(.3,1.7,.5,1),box-shadow .4s}
+.i{--p:#f3bcc6;--r:-.7deg;grid-column:2/12}
 .po:hover{transform:rotate(calc(var(--r)*-.6)) translateY(-10px) scale(1.015);box-shadow:0 22px 26px #0007}
 .po img{display:block;width:100%;height:auto}
 .po b{display:block;font:400 clamp(26px,3vw,44px)/1 "Bowlby One",Impact,sans-serif;letter-spacing:-.01em;margin:16px 0 5px}
 .po span{font-size:19px;line-height:1.3}
-.a{grid-column:1/8;--p:#f0cf4a;--r:-1.1deg}.b{grid-column:8/13;--p:#eeb0b6;--r:1.7deg;margin-top:70px}.c{grid-column:1/5;--p:#a9cb9b;--r:1.2deg;grid-row:3/5}.d{grid-column:5/13;--p:#eee9dc;--r:-.7deg}.e{grid-column:6/12;--p:#f0cf4a;--r:1.4deg;margin-top:-10px}
+.a{grid-column:1/8;--p:#f0cf4a;--r:-1.1deg}.b{grid-column:8/13;--p:#eeb0b6;--r:1.7deg;margin-top:70px}.c{grid-column:1/5;--p:#a9cb9b;--r:1.2deg;grid-row:4/6}.d{grid-column:5/13;--p:#eee9dc;--r:-.7deg}.e{grid-column:6/12;--p:#f0cf4a;--r:1.4deg;margin-top:-10px}
 .pasted h3{grid-column:1/-1;font:400 clamp(38px,5.6vw,82px)/.95 Shrikhand,serif;color:#1d3f8a;margin:34px 0 0}
 .f{grid-column:1/5;--p:#fff;--r:-.8deg}.g{grid-column:5/9;--p:#fff;--r:.9deg;margin-top:34px}.h{grid-column:9/13;--p:#fff;--r:-.5deg}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.po{animation:slap linear both;animation-timeline:view();animation-range:entry 5% entry 65%}}}

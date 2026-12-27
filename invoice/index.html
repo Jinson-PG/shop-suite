@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Free invoice maker: type on the paper, save a PDF | Counterfoil</title>
+<meta name="description" content="Make an invoice by typing straight onto it. Your logo, colours, columns, tax and currency. Save a PDF or send a link. No sign-up, works offline.">
+<link rel="canonical" href="https://shop.graphmytrade.com/invoice/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c3d0cb">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="plain4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="plain7.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="Counterfoil. An invoice you just type on.">
+<meta property="og:description" content="Your logo, your columns, your tax. Save a PDF. No sign-up.">
+<meta property="og:image" content="https://shop.graphmytrade.com/invoice/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Counterfoil invoice maker","url":"https://shop.graphmytrade.com/invoice/","image":"https://shop.graphmytrade.com/invoice/og.jpg","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Jinson George","url":"https://shop.graphmytrade.com/work/"}}</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-room="">
+<header class="bar">
+<h1>Counterfoil</h1><p id="guest"></p>
+<label class="kind"><span class="hid">What are you making?</span><select id="kind"><option value="invoice">Invoice</option><option value="quote">Quote</option><option value="proforma">Proforma</option><option value="receipt">Receipt</option><option value="credit">Credit note</option><option value="delivery">Delivery note</option></select></label>
+<nav><button id="new">New</button><button id="book-b" aria-expanded="false">My book<span id="bookn"></span></button><button id="look-b" aria-expanded="false">Change the look</button></nav>
+<div class="out"><button id="send" aria-expanded="false">Send</button><button id="save">Save PDF</button>
+<div id="menu" hidden><button data-s="share">Share the PDF</button><button data-s="whatsapp">WhatsApp</button><button data-s="mail">Email</button><button data-s="link">Copy a link</button><button data-s="print">Print</button></div></div>
+</header>
+
+<main>
+<div class="desk"><div class="hold"><div id="sheet" class="sheet draft"></div></div><p id="ruler"></p></div>
+<aside id="drawer" aria-label="Change the look"><div class="top"><h2>The look</h2><button class="shut">Done</button></div><div id="groups"></div></aside>
+</main>
+
+<section id="book" aria-label="My book"><div class="top"><h2 tabindex="-1">My book</h2><button class="shut">Close</button></div>
+<p id="owed"></p>
+<div class="tools"><div id="filters"><button data-f="all">All</button><button data-f="draft">Drafts</button><button data-f="sent">Not paid</button><button data-f="late">Overdue</button><button data-f="paid">Paid</button></div><input id="find" type="search" placeholder="Find a name, number or item" aria-label="Find"></div>
+<ul id="slips"></ul>
+<div class="keep"><button id="csv">Spreadsheet for the accountant</button><button id="backup">Save a backup</button><button id="restore">Bring back a backup</button><p>The book lives in this browser only. Clearing the browser clears it, so save a backup now and then.</p></div></section>
+
+<footer>
+<h2>It’s an invoice. You type on it.</h2>
+<p>There’s no form to fill in and no account to open. Click any word on the sheet and change it, headings too. <button id="demo">See one filled in</button></p>
+<dl>
+<dt>Quick</dt><dd>Type “3 x Chairs @ 45” and press Enter. Or paste rows from Excel. It remembers your customers and prices.</dd>
+<dt>Yours</dt><dd>Logo, colour, lettering, five layouts. Add columns and your own fields. Ten languages and any currency.</dd>
+<dt>Tax</dt><dd>VAT, GST, sales tax or none. One rate or many, added on top or already inside.</dd>
+<dt>Paid</dt><dd>Put a payment QR code on it. Note the money when it comes, and see who still owes you.</dd>
+<dt>Private</dt><dd>Nothing is uploaded. It opens without internet once you’ve been here.</dd>
+</dl>
+<p class="mine">Need it with logins, your stock, your bank or your own rules? I build that. <a href="../work/">Jinson George</a></p>
+</footer>
+<div id="hint" hidden></div><div id="say" role="status" hidden></div><div id="out" aria-hidden="true"></div>
+<input id="file" type="file" hidden>
+<dialog id="signing"><h2>Sign here</h2><canvas></canvas><div><button class="again">Clear</button><button class="no">Cancel</button><button class="ok">Use it</button></div></dialog>
+<script type="module" src="app.min.js"></script>
+</body>
+</html>
