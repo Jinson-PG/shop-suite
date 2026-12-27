@@ -1,52 +1,68 @@
-// The services page scene: a receipt leaves the printer and becomes the road
-// that joins four small models. Scrolling feeds the paper.
+// The self page: a street of shops. Scrolling walks along it and rolls the shutters up.
+// Walls, road, roof and most objects are photo scans from polyhaven.com (CC0).
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t) => t * t * (3 - 2 * t);
+const mix = (a, b, t) => a + (b - a) * t;
 const canvasEl = document.querySelector('#scene');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = () => innerWidth < 821;
-let shop = 'YOUR BUSINESS';
+const root = document.documentElement;
+let shop = 'YOUR SHOP';
+
+// Same numbers on every visit, so the hand painting does not jump about.
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 function start() {
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
   const scene = new THREE.Scene();
-  const back = new THREE.Color('#8fbdd6');
-  scene.background = back;
-  scene.fog = new THREE.Fog(back, 22, 48);
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
-  scene.environmentIntensity = 0.55;
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 90);
-  const sun = new THREE.DirectionalLight('#fff3df', 2.7);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 120);
+  const sun = new THREE.DirectionalLight('#ffe9c8', 4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -8, near: 1, far: 50 });
-  sun.shadow.bias = -0.0006;
-  sun.shadow.normalBias = 0.03;
-  sun.shadow.radius = 5;
+  sun.shadow.mapSize.set(small() ? 1024 : 2048, small() ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 1, far: 40 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
+  let dirty = 10;
+  const wake = (n = 10) => { dirty = Math.max(dirty, n); };
 
   const loader = new THREE.TextureLoader();
-  const tex = (url) => {
-    const t = loader.load(url, () => { dirty = 4; });
-    t.colorSpace = THREE.SRGBColorSpace;
+  const tex = (url, srgb = true) => {
+    const t = loader.load(url, () => wake());
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8;
     return t;
   };
+  const pm = new THREE.PMREMGenerator(renderer);
+  loader.load('s/env.webp', (t) => {
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    scene.environment = pm.fromEquirectangular(t).texture;
+    wake();
+  });
   const mat = (color, roughness = 0.6, metalness = 0, more = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more });
-  const plastic = mat('#24262a', 0.42);
-  const plastic2 = mat('#35383d', 0.55);
-  const metal = mat('#b9bdc0', 0.3, 0.9);
-  const board = mat('#b98a5b', 0.9);
+  // One photo scan, repeated every "size" metres.
+  const scan = (name, size, more = {}) => {
+    const map = tex(`s/${name}_d.webp`);
+    const normalMap = tex(`s/${name}_n.webp`, false);
+    [map, normalMap].forEach((t) => t.repeat.set(1 / size, 1 / size));
+    return new THREE.MeshStandardMaterial({ map, normalMap, roughness: 0.92, ...more });
+  };
+  const metal = mat('#8d9093', 0.42, 0.85);
+  const iron = mat('#2b2c2d', 0.7, 0.4);
+  const plastic = mat('#26282b', 0.5);
   const add = (parent, geo, material, x = 0, y = 0, z = 0, shadow = true) => {
     const m = new THREE.Mesh(geo, material);
     m.position.set(x, y, z);
@@ -55,254 +71,553 @@ function start() {
     parent.add(m);
     return m;
   };
-  const box = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 4, r);
+  const box = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 3, r);
+  // Plane whose texture is measured in metres.
+  const slab = (w, h) => {
+    const g = new THREE.PlaneGeometry(w, h);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i += 1) g.attributes.uv.setXY(i, p.getX(i), p.getY(i));
+    return g;
+  };
 
-  add(scene, new THREE.PlaneGeometry(200, 120), mat(back, 0.95), 25, 0, 0, false).rotation.x = -Math.PI / 2;
-
-  // Pictures drawn by hand so that the visitor's shop name can appear on them.
+  // ---- Sign painting ----
   const labels = [];
-  function label(w, h, draw) {
+  function label(w, h, draw, named = false) {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
-    const run = () => { draw(c.getContext('2d'), w, h); t.needsUpdate = true; };
-    labels.push(run);
+    const run = () => { seed = Math.round(w * 13 + h * 7 + 5); draw(c.getContext('2d'), w, h); t.needsUpdate = true; };
+    labels.push({ run, named });
     return t;
   }
-  function fitText(g, text, max, size, font) {
-    g.font = font.replace('$', size);
-    const wide = g.measureText(text).width;
-    const s = wide > max ? size * max / wide : size;
-    g.font = font.replace('$', s);
+  const FONT = { fat: '$px Shrikhand', block: '$px "Bowlby One"', script: '700 $px "Oleo Script"', round: '700 $px "Baloo Chettan 2", "Baloo ML"', plain: '600 $px Hind' };
+  // Every letter goes down by itself, a little off, with a shade side and a light edge.
+  function paint(g, text, cx, y, size, max, font, o) {
+    const tmp = document.createElement('canvas');
+    tmp.width = g.canvas.width;
+    tmp.height = g.canvas.height;
+    const p = tmp.getContext('2d');
+    const setFont = (s) => { p.font = FONT[font].replace('$', s); };
+    setFont(size);
+    const gap = (o.gap || 0) * size;
+    const chars = o.whole ? [text] : [...text];
+    let s = size;
+    const wide = () => chars.reduce((a, ch) => a + p.measureText(ch).width + gap, -gap);
+    if (wide() > max) { s = size * max / wide(); setFont(s); }
+    let x = cx - wide() / 2;
+    const spots = chars.map((ch) => {
+      const r = { ch, x, y: y + (rnd() - 0.5) * s * 0.035, a: (rnd() - 0.5) * 0.022 };
+      x += p.measureText(ch).width + (o.gap || 0) * s;
+      return r;
+    });
+    const put = (dx, dy, how) => spots.forEach((q) => {
+      p.save();
+      p.translate(q.x + dx, q.y + dy);
+      p.rotate(q.a);
+      p[how](q.ch, 0, 0);
+      p.restore();
+    });
+    p.lineJoin = 'round';
+    if (o.shade) {
+      p.fillStyle = o.shade;
+      const n = Math.round(s * (o.depth || 0.09));
+      for (let i = n; i > 0; i -= 1) put(i, i, 'fillText');
+    }
+    if (o.edge) { p.strokeStyle = o.edge; p.lineWidth = s * 0.055; put(0, 0, 'strokeText'); }
+    p.fillStyle = o.fill;
+    put(0, 0, 'fillText');
+    if (o.top) { // Second colour blended in with the brush from the top.
+      p.globalCompositeOperation = 'source-atop';
+      const gr = p.createLinearGradient(0, y - s * 0.75, 0, y + s * 0.05);
+      gr.addColorStop(0, o.top);
+      gr.addColorStop(1, `${o.top}00`);
+      p.fillStyle = gr;
+      const only = document.createElement('canvas');
+      only.width = tmp.width; only.height = tmp.height;
+      const k = only.getContext('2d');
+      k.font = p.font;
+      k.fillStyle = '#000';
+      spots.forEach((q) => { k.save(); k.translate(q.x, q.y); k.rotate(q.a); k.fillText(q.ch, 0, 0); k.restore(); });
+      k.globalCompositeOperation = 'source-in';
+      k.fillStyle = gr;
+      k.fillRect(0, 0, tmp.width, tmp.height);
+      p.globalCompositeOperation = 'source-over';
+      p.drawImage(only, 0, 0);
+    }
+    // Brush hairs.
+    p.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 260; i += 1) {
+      p.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)';
+      p.fillRect(cx - max / 2 + rnd() * max, y - s + rnd() * s * 1.4, 30 + rnd() * 130, 1 + rnd() * 2);
+    }
+    g.drawImage(tmp, 0, 0);
     return s;
   }
-
-  // ---- The paper ----
-  const pts = [
-    [0, 1.55, 0], [0, 3.1, -0.03], [0, 4.6, 0.12], [0.1, 5.35, 0.9], [0.4, 4.6, 2.0], [0.9, 2.2, 2.7], [1.9, 0.35, 3.2], [3.4, 0.03, 3.3],
-    [6.5, 0.02, 2.7], [10, 0.02, 2.9], [13.5, 0.02, 1.9], [16.5, 0.02, 2.7], [20, 0.02, 3.0], [23.5, 0.02, 2.0], [27, 0.02, 2.7], [31, 0.02, 2.9], [35, 0.02, 2.3], [38, 0.02, 2.2], [40, 0.02, 2.2],
-  ].map((p) => V(...p));
-  const R = 2.5;
-  for (let i = 0; i <= 12; i += 1) {
-    const a = -Math.PI / 2 + (i / 12) * Math.PI * 2;
-    pts.push(V(42 + Math.cos(a) * R, R + 0.02 + Math.sin(a) * R, 2.2 - (i / 12) * 2.1));
-  }
-  [[44.5, 0.02, 0.1], [47.5, 0.02, 0.5], [51, 0.02, 1.4], [55, 0.02, 1.8], [59, 0.02, 1.7]].forEach((p) => pts.push(V(...p)));
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-  curve.arcLengthDivisions = 3000;
-  const LEN = curve.getLength();
-  const STEP = 0.06;
-  const N = Math.floor(LEN / STEP);
-  const W = 1.5;
-  const frames = [];
-  for (let i = 0; i <= N; i += 1) {
-    const u = i / N;
-    const p = curve.getPointAt(u);
-    p.y = Math.max(0.02, p.y);
-    const t = curve.getTangentAt(u);
-    const looping = p.x > 39 && p.x < 45 && p.z < 2.21 && u > 0.5;
-    const head = looping ? V(1, 0, 0) : V(t.x, 0, t.z);
-    if (i < 90) head.set(t.x * 0.2, 0, Math.max(0.4, Math.abs(t.z)));
-    head.normalize();
-    const side = head.cross(V(0, 1, 0));
-    side.addScaledVector(t, -side.dot(t)).normalize();
-    frames.push({ p, t, side, n: V(0, 0, 0).crossVectors(side, t).normalize() });
-  }
-  // Even out the sideways direction where the paper falls to the counter.
-  for (let pass = 0; pass < 60; pass += 1) {
-    for (let i = 1; i < N; i += 1) {
-      const f = frames[i];
-      f.side.multiplyScalar(2).add(frames[i - 1].side).add(frames[i + 1].side);
-      f.side.addScaledVector(f.t, -f.side.dot(f.t)).normalize();
-      f.n.crossVectors(f.side, f.t).normalize();
+  function age(g, w, h, base, amount = 1) {
+    for (let i = 0; i < 240 * amount; i += 1) { // Chips and scratches down to the older coat.
+      g.fillStyle = base[Math.floor(rnd() * base.length)];
+      g.globalAlpha = 0.25 + rnd() * 0.5;
+      const x = rnd() * w;
+      const y = h * (1 - rnd() ** 1.6);
+      g.beginPath();
+      g.ellipse(x, y, 1 + rnd() * 9 * rnd(), 0.8 + rnd() * 2.4, 0, 0, 7);
+      g.fill();
     }
+    for (let i = 0; i < 46 * amount; i += 1) { // Rain streaks.
+      const x = rnd() * w;
+      const l = h * (0.1 + rnd() * 0.5);
+      const y = rnd() * h * 0.5;
+      const gr = g.createLinearGradient(0, y, 0, y + l);
+      gr.addColorStop(0, 'rgba(38,28,18,0)');
+      gr.addColorStop(0.3, 'rgba(38,28,18,.13)');
+      gr.addColorStop(1, 'rgba(38,28,18,0)');
+      g.globalAlpha = 1;
+      g.fillStyle = gr;
+      g.fillRect(x, y, 2 + rnd() * 16, l);
+    }
+    g.globalAlpha = 1;
   }
-  const pos = new Float32Array((N + 1) * 6);
-  const nor = new Float32Array((N + 1) * 6);
-  const uv = new Float32Array((N + 1) * 4);
-  const idx = [];
-  frames.forEach((f, i) => {
-    [-1, 1].forEach((s, k) => {
-      f.p.clone().addScaledVector(f.side, s * W / 2).toArray(pos, i * 6 + k * 3);
-      f.n.toArray(nor, i * 6 + k * 3);
-      uv.set([(s + 1) / 2, i * LEN / N], i * 4 + k * 2);
+
+  // ---- Street ----
+  const BAY = 7.4;
+  const COUNT = 6;
+  const X = (n) => n * BAY;
+  const OPEN = { x: 1.42, w: 3.3, h: 2.42 }; // The shutter, measured from the middle of its bay.
+  const walls = [
+    scan('blue_plaster_weathered', 2.6, { color: '#e6efe9' }), scan('yellow_plaster', 2.8, { color: '#f1dcae' }), scan('white_rough_plaster', 3.2, { color: '#e9e4d8' }),
+    scan('red_plaster_weathered', 2.8, { color: '#f0d9cf' }), scan('painted_concrete', 3.4, { color: '#dfeadb' }), scan('blue_plaster_weathered', 2.2, { color: '#c3cede' }),
+  ];
+  const floorIn = scan('concrete_pavement', 1.6, { color: '#a89f92' });
+  const path = scan('concrete_pavement', 1.9, { color: '#cbc2b3' });
+  const road = scan('asphalt_02', 3.2, { color: '#b9b5ae' });
+  const roof = scan('clay_roof_tiles_02', 1.9, { color: '#d9b9a6', normalScale: new THREE.Vector2(1.6, 1.6) });
+  const sheet = scan('rusty_painted_metal', 1.4, { roughness: 0.6, metalness: 0.2 });
+  const wood = mat('#4c3524', 0.9);
+
+  const from = X(0) - 14;
+  const width = BAY * COUNT + 24;
+  const mid = from + width / 2;
+  add(scene, slab(width, 1.7), path, mid, 0, 0.85, false).rotation.x = -Math.PI / 2;
+  add(scene, new THREE.BoxGeometry(width, 0.18, 0.12), mat('#a79f92', 0.95), mid, -0.09, 1.7, false);
+  add(scene, slab(width, 14), road, mid, -0.17, 8.7, false).rotation.x = -Math.PI / 2;
+  const kerb = new THREE.InstancedMesh(new THREE.BoxGeometry(0.6, 0.185, 0.13), mat('#fff', 0.9), Math.floor(width / 0.6));
+  for (let i = 0; i < kerb.count; i += 1) { kerb.setMatrixAt(i, new THREE.Matrix4().makeTranslation(from + i * 0.6, -0.088, 1.71)); kerb.setColorAt(i, new THREE.Color(i % 2 ? '#3a3834' : '#c9c3b4')); }
+  scene.add(kerb);
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshBasicMaterial({ map: tex('s/sky.webp'), toneMapped: false, color: '#ffffff' }));
+  sky.material.map.repeat.set(1, 0.5);
+  sky.material.map.offset.set(0, 0.5);
+  sky.position.set(mid, 27, -34);
+  scene.add(sky);
+
+  // Slats: a long strip that runs up and round the drum behind the wall.
+  const PITCH = 0.078;
+  const PER = 6;
+  function makeShutter(w, h, map) {
+    const rows = Math.round(h / PITCH) * PER;
+    const g = new THREE.BufferGeometry();
+    const position = new Float32Array((rows + 1) * 6);
+    const normal = new Float32Array((rows + 1) * 6);
+    const uv = new Float32Array((rows + 1) * 4);
+    const index = [];
+    for (let i = 0; i <= rows; i += 1) {
+      uv.set([0, i / rows, 1, i / rows], i * 4);
+      if (i < rows) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(index);
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, roughness: 0.5, metalness: 0.25, side: THREE.DoubleSide }));
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    const R = 0.17;
+    const wave = (s) => { const f = (s / PITCH) % 1; return Math.sin(Math.PI * f) ** 0.7 * 0.017; };
+    const lean = (s) => { const f = clamp((s / PITCH) % 1, 0.06, 0.94); return -0.6 * Math.cos(Math.PI * f); };
+    const pose = (open, shake, time) => {
+      for (let i = 0; i <= rows; i += 1) {
+        const s = (i / rows) * h;
+        let y = s + open;
+        let z = wave(s) + shake * Math.sin(s * 23 + time * 61) * 0.02;
+        let ny = lean(s);
+        let nz = 1;
+        if (y > h) {
+          const a = Math.min(Math.PI, (y - h) / R);
+          const r = R + z;
+          y = h + Math.sin(a) * r;
+          z = -R + Math.cos(a) * r;
+          ny = Math.sin(a);
+          nz = Math.cos(a);
+        }
+        const l = Math.hypot(ny, nz);
+        for (let k = 0; k < 2; k += 1) {
+          const j = i * 6 + k * 3;
+          position[j] = (k - 0.5) * w;
+          position[j + 1] = y;
+          position[j + 2] = z;
+          normal[j] = 0;
+          normal[j + 1] = ny / l;
+          normal[j + 2] = nz / l;
+        }
+      }
+      g.attributes.position.needsUpdate = true;
+      g.attributes.normal.needsUpdate = true;
+    };
+    pose(0, 0, 0);
+    return { mesh, pose };
+  }
+
+  const coats = [
+    { bg: '#1d5a7a', old: ['#7fa3b0', '#8f9a9c', '#5b3a26'] }, { bg: '#a5301f', old: ['#d9b8a0', '#6b2a1c', '#9b9a94'] }, { bg: '#1f5b41', old: ['#9db9a2', '#8c8d86', '#5b3a26'] },
+    { bg: '#d39a1f', old: ['#efe0b8', '#8c6a2c', '#9b9a94'] }, { bg: '#d9d4c6', old: ['#8c8a83', '#7a4a30', '#b9b4a6'] }, { bg: '#8b9196', old: ['#c3c7c9', '#6b4430', '#595d60'] },
+  ];
+  const lettering = [
+    (g, w, h) => {
+      paint(g, 'I do it all', w / 2, h * 0.47, 252, w - 90, 'fat', { fill: '#f4c62e', top: '#fff2a6', shade: '#0f2f42', edge: '#0f2f42', depth: 0.1 });
+      paint(g, 'WEBSITE  STORE', w / 2, h * 0.69, 92, w - 130, 'block', { fill: '#f6efe0', shade: '#a5301f', depth: 0.06, gap: 0.03 });
+      paint(g, 'BILLING  APP', w / 2, h * 0.86, 92, w - 200, 'block', { fill: '#f6efe0', shade: '#a5301f', depth: 0.06, gap: 0.03 });
+    },
+    (g, w, h) => {
+      paint(g, 'Online', w * 0.42, h * 0.42, 265, w * 0.72, 'script', { fill: '#fbeed0', shade: '#5a130b', depth: 0.08 });
+      paint(g, 'STORE', w * 0.54, h * 0.76, 250, w * 0.76, 'block', { fill: '#f4c62e', top: '#f7e7a0', shade: '#4a0f08', edge: '#4a0f08' });
+    },
+    (g, w, h) => {
+      g.save(); g.translate(w / 2, h * 0.54); g.rotate(-0.07); g.translate(-w / 2, -h * 0.54);
+      paint(g, 'Billing', w / 2, h * 0.6, 330, w - 110, 'fat', { fill: '#ffffff', top: '#f3c1b4', shade: '#0b2a1d', edge: '#b3271c', depth: 0.1 });
+      g.restore();
+      paint(g, 'cash . card . VAT . GST', w / 2, h * 0.83, 66, w - 160, 'round', { fill: '#f4c62e' });
+    },
+    (g, w, h) => {
+      paint(g, 'STOCK', w / 2, h * 0.58, 330, w - 90, 'block', { fill: '#1d3f8a', top: '#5c86cf', shade: '#fbf1d6', depth: 0.07 });
+      g.fillStyle = '#a5301f'; g.fillRect(60, h * 0.68, w - 120, 11);
+      paint(g, 'always counted', w / 2, h * 0.83, 104, w - 180, 'script', { fill: '#7a1f14' });
+    },
+    (g, w, h) => {
+      paint(g, 'Delivery', w * 0.5, h * 0.5, 280, w - 100, 'fat', { fill: '#b3271c', top: '#e8842c', shade: '#1b2b4d', edge: '#fff8e6', depth: 0.09 });
+      g.fillStyle = '#1b2b4d';
+      g.beginPath(); g.moveTo(150, h * 0.68); g.lineTo(w - 290, h * 0.67); g.lineTo(w - 292, h * 0.6); g.lineTo(w - 120, h * 0.72); g.lineTo(w - 288, h * 0.84); g.lineTo(w - 290, h * 0.77); g.lineTo(152, h * 0.775); g.fill();
+    },
+    (g, w, h) => {
+      paint(g, 'OPENING', w / 2, h * 0.46, 190, w - 130, 'block', { fill: '#24282b' });
+      paint(g, 'soon', w / 2, h * 0.76, 250, w * 0.6, 'script', { fill: '#a5301f' });
+    },
+  ];
+  // Boards over the doors. The visitor's name goes on five of them.
+  const boards = [
+    (g, w, h) => {
+      g.fillStyle = '#f2c230'; g.fillRect(0, 0, w, h); g.fillStyle = '#a5301f'; g.fillRect(0, h - 34, w, 34);
+      paint(g, 'JINSON GEORGE', w * 0.5, h * 0.55, 122, w - 90, 'block', { fill: '#a5301f', shade: '#fff3cf', depth: 0.06 });
+      paint(g, 'ജിൻസൺ ജോർജ്', w * 0.27, h * 0.82, 50, w * 0.42, 'round', { fill: '#1d3f5a', whole: true });
+      paint(g, 'vibe coder', w * 0.74, h * 0.82, 58, w * 0.4, 'script', { fill: '#1d3f5a' });
+    },
+    (g, w, h) => { g.fillStyle = '#f3ead6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f5b41'; g.lineWidth = 12; g.strokeRect(16, 16, w - 32, h - 32); paint(g, shop, w / 2, h * 0.64, 150, w - 110, 'fat', { fill: '#1f5b41', shade: '#e7a93b', depth: 0.06 }); paint(g, 'Prop: You', w * 0.83, h * 0.87, 40, 260, 'script', { fill: '#a5301f' }); },
+    (g, w, h) => { g.fillStyle = '#21468b'; g.fillRect(0, 0, w, h); paint(g, shop, w / 2, h * 0.67, 150, w - 90, 'block', { fill: '#fdf6e3', top: '#f5c542', shade: '#101f45' }); },
+    (g, w, h) => { g.fillStyle = '#efe7d2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d5a7a'; g.fillRect(0, 0, 60, h); g.fillRect(w - 60, 0, 60, h); paint(g, shop, w / 2, h * 0.66, 160, w - 190, 'script', { fill: '#a5301f', shade: '#d8b98a', depth: 0.05 }); },
+    (g, w, h) => { g.fillStyle = '#a5301f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f4c62e'; g.lineWidth = 9; g.strokeRect(14, 14, w - 28, h - 28); paint(g, shop, w / 2, h * 0.67, 150, w - 110, 'round', { fill: '#fff6dc', shade: '#4a0f08', depth: 0.08 }); },
+    (g, w, h) => { g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, w, h); paint(g, shop, w / 2, h * 0.67, 160, w - 80, 'fat', { fill: '#1d3f8a', top: '#4fa3c9', shade: '#f0b429', depth: 0.09 }); },
+  ];
+
+  const room = { w: OPEN.w + 0.5, h: 2.75, d: 2.9 };
+  const shops = [];
+  const inWall = [scan('yellow_plaster', 3, { color: '#e8dcc0' }), scan('white_rough_plaster', 3.4, { color: '#d9d3c4' })];
+  const tubeMat = [];
+  for (let n = 0; n < COUNT; n += 1) {
+    const s = new THREE.Group();
+    s.position.set(X(n), 0, [0, -0.12, 0.08, 0, -0.1, 0.05][n]);
+    scene.add(s);
+    const H = [3.95, 3.9, 4.35, 3.95, 4.3, 3.9][n];
+    const shape = new THREE.Shape();
+    shape.moveTo(-BAY / 2, -0.2); shape.lineTo(BAY / 2, -0.2); shape.lineTo(BAY / 2, H); shape.lineTo(-BAY / 2, H);
+    const hole = new THREE.Path();
+    const l = OPEN.x - OPEN.w / 2;
+    const r = OPEN.x + OPEN.w / 2;
+    hole.moveTo(l, 0.1); hole.lineTo(l, OPEN.h + 0.1); hole.lineTo(r, OPEN.h + 0.1); hole.lineTo(r, 0.1);
+    shape.holes.push(hole);
+    const wall = new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: false });
+    wall.translate(0, 0, -0.24);
+    add(s, wall, walls[n]);
+    add(s, new THREE.BoxGeometry(OPEN.w + 0.5, 0.1, 0.55), mat('#8f877a', 0.95), OPEN.x, 0.05, 0.12);
+    // Band of darker paint along the bottom, as on any shop wall.
+    const band = add(s, slab(OPEN.x - OPEN.w / 2 + BAY / 2 - 0.1, 0.72), walls[n].clone(), (l - 0.1 - BAY / 2) / 2 , 0.35, 0.006, false);
+    band.material.color = new THREE.Color(['#5d7f86', '#8a5a3a', '#8fa0ac', '#a8604e', '#9bb59c', '#8b94a6'][n]);
+
+    const q = new THREE.Group();
+    q.position.set(OPEN.x, 0.1, -0.24);
+    s.add(q);
+    const iw = inWall[n % 2];
+    add(q, slab(room.w, room.h), iw, 0, room.h / 2, -room.d, false);
+    for (const k of [-1, 1]) { const m = add(q, slab(room.d, room.h), iw, k * room.w / 2, room.h / 2, -room.d / 2, false); m.rotation.y = -k * Math.PI / 2; }
+    add(q, slab(room.w, room.d), floorIn, 0, 0, -room.d / 2, false).rotation.x = -Math.PI / 2;
+    const top = add(q, slab(room.w, room.d + 0.4), mat('#a39b8b', 1), 0, room.h, -room.d / 2, true);
+    top.rotation.x = Math.PI / 2;
+    const tm = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#f2f6ff', emissiveIntensity: 0 });
+    tubeMat.push(tm);
+    add(q, new THREE.CylinderGeometry(0.018, 0.018, 1.2, 10), tm, 0.1, 2.28, -room.d + 0.1, false).rotation.z = Math.PI / 2;
+    add(q, new THREE.BoxGeometry(1.26, 0.05, 0.05), mat('#d8d5cb', 0.6), 0.1, 2.33, -room.d + 0.05, false);
+
+    // Shutter.
+    const coat = coats[n];
+    const map = label(1100, Math.round(1100 * OPEN.h / OPEN.w), (g, w, h) => {
+      g.fillStyle = coat.bg;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 70; i += 1) { g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; const y = rnd() * h; g.fillRect(rnd() * w * 0.6, y, w * (0.2 + rnd() * 0.6), 4 + rnd() * 30); }
+      lettering[n](g, w, h);
+      age(g, w, h, coat.old, 2.4);
+      const slats = OPEN.h / PITCH;
+      for (let i = 0; i < slats; i += 1) { // Dirt sits in each joint.
+        const y = h - i * h / slats;
+        const gr = g.createLinearGradient(0, y - 11, 0, y + 7);
+        gr.addColorStop(0, 'rgba(18,14,10,0)'); gr.addColorStop(0.6, 'rgba(18,14,10,.55)'); gr.addColorStop(1, 'rgba(18,14,10,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, y - 11, w, 18);
+      }
+      const gr = g.createLinearGradient(0, h * 0.72, 0, h);
+      gr.addColorStop(0, 'rgba(70,52,34,0)'); gr.addColorStop(1, 'rgba(70,52,34,.42)');
+      g.fillStyle = gr;
+      g.fillRect(0, h * 0.72, w, h * 0.28);
     });
-    if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-  });
-  const paperGeo = new THREE.BufferGeometry();
-  paperGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  paperGeo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  paperGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  paperGeo.setIndex(idx);
+    const sh = makeShutter(OPEN.w, OPEN.h, map);
+    sh.mesh.position.set(0, 0, 0.13);
+    q.add(sh.mesh);
+    const foot = new THREE.Group();
+    foot.position.set(0, 0, 0.14);
+    q.add(foot);
+    add(foot, box(OPEN.w, 0.1, 0.05, 0.012), mat(coat.bg, 0.6, 0.2), 0, 0.05, 0);
+    for (const k of [-0.75, 0.75]) { const m = add(foot, new THREE.TorusGeometry(0.07, 0.011, 8, 20, Math.PI), metal, k, 0.1, 0.035); m.rotation.x = 0.35; }
+    add(foot, box(0.07, 0.09, 0.03, 0.01), mat('#b08a3c', 0.35, 0.9), 0, 0.11, 0.045);
+    for (const k of [-1, 1]) add(q, new THREE.BoxGeometry(0.07, OPEN.h, 0.09), iron, k * (OPEN.w / 2 - 0.02), OPEN.h / 2, 0.14);
 
-  const MONO = '$px "Fragment Mono", "Courier New", monospace';
-  const HEAD = 9; // Length of the first print, in scene units.
-  const PX = 512 / W;
-  const print = (g, w, h, rows, y0) => {
-    g.fillStyle = '#fbfbf8';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#1b1b1d';
-    let y = y0;
-    for (const r of rows) {
-      const [a, b = '', size = 27, gap = 1.5] = r;
-      if (a === '-') { g.fillRect(34, y, w - 68, 2.5); y += 34; continue; }
-      if (a === '|') {
-        let x = 60;
-        while (x < w - 60) { const k = [3, 5, 8, 3, 11][Math.floor(Math.abs(Math.sin(x * 12.9)) * 5)]; g.fillRect(x, y, k, 105); x += k + [4, 7, 5][Math.floor(Math.abs(Math.sin(x * 7.7)) * 3)]; }
-        y += 160;
-        continue;
+    // Board.
+    const b = new THREE.Group();
+    b.position.set(OPEN.x, 2.98, 0.16);
+    b.rotation.x = 0.13;
+    s.add(b);
+    const face = label(1536, 330, (g, w, h) => { boards[n](g, w, h); age(g, w, h, ['#8b8272', '#6b4430'], 0.7); }, n > 0);
+    add(b, new THREE.BoxGeometry(3.52, 0.76, 0.05), iron, 0, 0, 0);
+    const front = add(b, new THREE.PlaneGeometry(3.46, 0.7), new THREE.MeshStandardMaterial({ map: face, roughness: 0.42 }), 0, 0, 0.027, false);
+    for (const k of [-1.3, 1.3]) add(b, new THREE.BoxGeometry(0.03, 0.03, 0.4), iron, k, 0.3, -0.18);
+
+    // Cover over the door.
+    if (n === 2 || n === 4) {
+      const parts = 60;
+      const g = new THREE.PlaneGeometry(4.3, 1, parts * 4, 1);
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i += 1) { p.setZ(i, Math.sin((p.getX(i) / 4.3) * parts * 1.15 * Math.PI) * 0.022); g.attributes.uv.setXY(i, p.getX(i), p.getY(i)); }
+      g.computeVertexNormals();
+      const m = add(s, g, sheet, OPEN.x, 3.62, 0.5);
+      m.rotation.x = -Math.PI / 2 + 0.3;
+      m.material.side = THREE.DoubleSide;
+      for (const k of [-1.9, 1.9]) { const a = add(s, new THREE.CylinderGeometry(0.016, 0.016, 1.05, 8), iron, OPEN.x + k, 3.52, 0.46); a.rotation.x = 1.27; }
+      add(s, new THREE.BoxGeometry(BAY, 0.16, 0.5), mat('#a59d8f', 0.95), 0, H + 0.06, -0.1);
+    } else {
+      const t = add(s, slab(BAY + 0.16, 3), roof, 0, 0, 0);
+      const tilt = 0.52;
+      t.rotation.x = -Math.PI / 2 + tilt;
+      t.position.set(0, 3.72 + Math.sin(tilt) * 1.5, 0.82 - Math.cos(tilt) * 1.5);
+      const ends = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.085, 0.1, 0.42, 12, 1, true, 0, Math.PI), mat('#a35a3c', 0.95, 0, { side: THREE.DoubleSide }), Math.floor(BAY / 0.19));
+      const e = new THREE.Object3D();
+      for (let i = 0; i < ends.count; i += 1) {
+        e.position.set(-BAY / 2 + 0.1 + i * 0.19, 3.8 + Math.sin(i * 7.3) * 0.006, 0.72 + Math.sin(i * 3.1) * 0.014);
+        e.rotation.set(-Math.PI / 2 + tilt, 0, 0);
+        e.rotateY(-Math.PI / 2);
+        e.updateMatrix();
+        ends.setMatrixAt(i, e.matrix);
+        ends.setColorAt(i, new THREE.Color().setHSL(0.045 + Math.sin(i * 5.7) * 0.012, 0.42, 0.62 + Math.sin(i * 11.3) * 0.16));
       }
-      y += size;
-      if (b === 'c') {
-        fitText(g, a, w - 70, size, MONO);
-        g.fillText(a, (w - g.measureText(a).width) / 2, y);
-      } else {
-        g.font = MONO.replace('$', size);
-        g.fillText(a, 36, y);
-        g.fillText(b, w - 36 - g.measureText(b).width, y);
-      }
-      y += size * (gap - 1);
+      ends.castShadow = true;
+      ends.receiveShadow = true;
+      s.add(ends);
+      add(s, new THREE.BoxGeometry(BAY + 0.1, 0.12, 0.03), wood, 0, 3.7, 0.7);
+      for (let i = 0; i < 9; i += 1) { const m = add(s, new THREE.BoxGeometry(0.06, 0.08, 0.95), wood, -BAY / 2 + 0.4 + i * 0.83, 3.86, 0.32); m.rotation.x = tilt; }
     }
-  };
-  const first = label(512, Math.round(HEAD * PX), (g, w, h) => {
-    print(g, w, h, [
-      [shop, 'c', 62, 1.7], ['software by Jinson George', 'c', 27, 2.1], ['-'],
-      ['Website', 'yes'], ['Online store', 'yes'], ['Billing and stock', 'yes'], ['Delivery app', 'yes'], ['Android app', 'yes'], ['Something else', 'yes', 27, 2.1], ['-'],
-      ['I DO IT ALL', 'c', 50, 2.1], ['-'],
-      ['Kerala, India', 'c'], ['Works with any country', 'c', 27, 2.4], ['|'], ['THANK YOU', 'c', 40, 3],
-      ['Plan, design, build', ''], ['Test, put online', ''], ['Fixed price in writing', ''], ['You own the code', '', 27, 3], ['-'],
-    ], 66);
-    // Torn edge.
-    g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#cfcfca';
-    for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 8, 7); g.lineTo(x + 16, 0); g.fill(); }
-  });
-  const LOOPLEN = 4.5;
-  const again = label(512, Math.round(LOOPLEN * PX), (g, w, h) => {
-    print(g, w, h, [['Milk 500 ml', '4.25'], ['Tomatoes 1.5 kg', '8.25'], ['Coffee beans', '34.50'], ['Apples 1.25 kg', '9.94'], ['Bread rolls', '3.00'], ['Lemons 0.5 kg', '4.25', 27, 2], ['-'], ['TOTAL', '64.19', 44, 1.9], ['Cash', '100.00'], ['Change', '35.81', 27, 2.4], ['-'], ['Black tea', '13.75'], ['Red onions 2 kg', '6.50'], ['Pasta 500 g', '7.50'], ['Oranges 1 kg', '6.95'], ['Carrots 1 kg', '4.50'], ['Cookies', '11.50'], ['Aged cheese', '21.50', 27, 2], ['-'], ['TOTAL', '72.20', 44, 1.9], ['Card', '72.20']], 20);
-  });
-  again.wrapT = THREE.RepeatWrapping;
-  const paperUniforms = { tip: { value: 3 }, again: { value: again } };
-  const paperMat = new THREE.MeshStandardMaterial({ map: first, roughness: 0.82, side: THREE.DoubleSide });
-  paperMat.onBeforeCompile = (s) => {
-    s.uniforms.tip = paperUniforms.tip;
-    s.uniforms.again = paperUniforms.again;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float tip;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        float dd = tip - uv.y; float lift = pow(clamp(1. - dd / 1.5, 0., 1.), 2.);
-        transformed += normal * lift * .42 * smoothstep(8., 12., tip);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float tip; uniform sampler2D again;')
-      .replace('#include <map_fragment>', `
-        float d = tip - vMapUv.y; float across = gl_FrontFacing ? vMapUv.x : 1. - vMapUv.x;
-        vec4 ink = d < ${HEAD.toFixed(1)} ? texture2D(map, vec2(across, 1. - d / ${HEAD.toFixed(1)})) : texture2D(again, vec2(across, 1. - (d - ${HEAD.toFixed(1)}) / ${LOOPLEN.toFixed(1)}));
-        diffuseColor *= ink;`);
-  };
-  const paper = add(scene, paperGeo, paperMat);
-  paper.frustumCulled = false;
-  const frameAt = (s) => {
-    const f = clamp(s / LEN) * N;
-    const i = Math.min(N - 1, Math.floor(f));
-    const k = f - i;
-    const a = frames[i];
-    const b = frames[i + 1];
-    return { p: a.p.clone().lerp(b.p, k), t: a.t.clone().lerp(b.t, k).normalize(), n: a.n.clone().lerp(b.n, k).normalize(), side: a.side.clone().lerp(b.side, k).normalize() };
-  };
-  const lengthAtX = (x) => { const i = frames.findIndex((f, j) => j > 120 && f.p.x >= x); return (i < 0 ? N : i) * LEN / N; };
+    const notes = ['STICK NO BILLS', '', 'NO PARKING', '', 'STICK NO BILLS', ''][n];
+    if (notes) {
+      const m = add(s, new THREE.PlaneGeometry(2.1, 0.3), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.95, map: label(840, 120, (g, w, h) => { g.clearRect(0, 0, w, h); g.globalAlpha = 0.72; paint(g, notes, w / 2, 88, 84, w - 30, 'plain', { fill: n === 4 ? '#e9e2cd' : '#1c2326', gap: 0.05 }); g.globalAlpha = 1; }) }), -2.0, 2.68, 0.008, false);
+      m.rotation.z = -0.012;
+    }
+    shops.push({ g: s, q, sh, foot, front, open: 0, speed: 0, was: -1, kick: 0 });
+  }
 
-  // ---- Printer ----
+  // The street goes on at both ends.
+  [[-1, 3], [COUNT, 1]].forEach(([n, k]) => {
+    const w = add(scene, slab(BAY, 4.4), walls[k], X(n), 2, -0.02);
+    w.receiveShadow = true;
+    add(scene, slab(BAY, 3), roof, X(n), 4.5, -0.6).rotation.x = -1.05;
+  });
+
+  // Wires.
+  for (let k = 0; k < 4; k += 1) {
+    const pts = [];
+    for (let i = 0; i <= 60; i += 1) { const u = i / 60; const x = from + u * width; const f = ((x + k) / 15 + 100) % 1; pts.push(V(x, 4.55 + k * 0.17 - Math.sin(f * Math.PI) * (0.32 + k * 0.05), 1.15 - k * 0.1)); }
+    const m = add(scene, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 300, 0.009, 5), mat('#17181a', 0.8), 0, 0, 0);
+    m.frustumCulled = false;
+  }
+  const spill = [new THREE.PointLight('#f3f4ff', 0, 7, 1.7), new THREE.PointLight('#f3f4ff', 0, 7, 1.7)];
+  spill.forEach((l) => scene.add(l));
+
+  // Coconut leaves above the camera. Only their shadow is seen.
+  const palms = [];
+  const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
+  const leaf = (() => {
+    const v = [];
+    for (let i = 4; i < 62; i += 1) {
+      const u = i / 62;
+      const x = u * 2.9;
+      const y = Math.sin(u * 2) * 0.5 - u * u * 1.5;
+      const len = 0.95 * Math.sin(Math.PI * (0.12 + u * 0.84)) ** 0.7;
+      for (const k of [-1, 1]) v.push(x, y, 0, x + 0.035, y, 0, x + 0.42 * len, y - len * 0.32, k * len * 0.9);
+      v.push(x - 0.05, y, -0.018, x - 0.05, y, 0.018, x + 0.05, y - 0.01, 0.018);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    return g;
+  })();
+  [[0, -2.3], [2, -1.2], [3, -3.2], [4, 0.4]].forEach(([n, dx], j) => {
+    const p = new THREE.Group();
+    for (let i = 0; i < 8; i += 1) { const m = add(p, leaf, ghost); m.receiveShadow = false; m.rotation.set(0.2 * Math.sin(i * 3), i * 0.785 + j, 0.25 * Math.sin(i * 5 + j), 'YXZ'); m.userData.r = m.rotation.z; }
+    p.userData = { x: X(n) + dx, y: 2.9 };
+    scene.add(p);
+    palms.push(p);
+  });
+
+  // ---- Things in the shops ----
+  const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const models = {};
+  const get = (name) => { models[name] = models[name] || gltf.loadAsync(`s/${name}.glb`).then((r) => { r.scene.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return r.scene; }); return models[name]; };
+  // Puts a scan on the floor at x, z of a room or, with "out", of the pavement.
+  const place = (n, name, x, y, z, turn = 0, size = 1, { out = false, pick, then } = {}) => get(name).then((m) => {
+    const holder = new THREE.Group();
+    const c = m.clone(true);
+    if (pick) c.traverse((o) => { if (o !== c && !pick(o)) o.visible = false; });
+    c.updateMatrixWorld(true);
+    const b = new THREE.Box3();
+    c.traverseVisible((o) => { if (o.isMesh) b.expandByObject(o); });
+    c.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+    holder.add(c);
+    holder.scale.setScalar(size);
+    holder.position.set(x, y, z);
+    holder.rotation.y = turn;
+    (out ? shops[n].g : shops[n].q).add(holder);
+    if (then) then(holder, c, b);
+    wake(20);
+    return holder;
+  }).catch((e) => console.warn(name, e));
+  const glass = (map, k = 0.92) => new THREE.MeshBasicMaterial({ map, toneMapped: false, color: new THREE.Color(k, k, k) });
+  const monitor = (n, x, y, z, w, map, turn = 0) => {
+    const g = new THREE.Group();
+    const h = w * 0.6;
+    add(g, box(w + 0.04, h + 0.04, 0.035, 0.012), plastic, 0, h / 2 + 0.12, 0);
+    add(g, new THREE.PlaneGeometry(w, h), glass(map), 0, h / 2 + 0.12, 0.0185, false);
+    add(g, box(0.06, 0.16, 0.04, 0.01), plastic, 0, 0.07, -0.03);
+    add(g, box(0.26, 0.015, 0.18, 0.006), plastic, 0, 0.008, 0);
+    g.position.set(x, y, z);
+    g.rotation.y = turn;
+    shops[n].q.add(g);
+    return g;
+  };
+
+  // 0: the maker's own shop, with the bill printer at work.
+  const bill = label(400, 900, (g, w, h) => {
+    g.fillStyle = '#f7f5ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c1c1c';
+    const row = (a, b, y, s) => { g.font = `600 ${s}px Hind`; g.fillText(a, 30, y); g.fillText(b, w - 30 - g.measureText(b).width, y); };
+    g.textAlign = 'center'; g.font = FONT.block.replace('$', 40); g.fillText(shop.slice(0, 13), w / 2, 80); g.textAlign = 'left';
+    ['Website', 'Online store', 'Billing', 'Stock', 'Delivery app', 'Android app', 'Something else'].forEach((t, i) => row(t, 'yes', 170 + i * 56, 34));
+    g.fillRect(30, 560, w - 60, 4); g.textAlign = 'center'; g.font = FONT.fat.replace('$', 64); g.fillText('I do it all', w / 2, 650); g.textAlign = 'left';
+    for (let x = 50; x < w - 50; x += 6 + Math.floor(rnd() * 9)) g.fillRect(x, 710, 2 + rnd() * 6, 110);
+  }, true);
   const printer = new THREE.Group();
-  scene.add(printer);
-  add(printer, box(2.5, 1.35, 2.5, 0.2), plastic, 0, 0.7, 0);
-  const lid = add(printer, box(2.36, 0.22, 1.5, 0.09), plastic2, 0, 1.42, 0.42);
-  lid.rotation.x = 0.1;
-  add(printer, box(2.36, 0.26, 0.7, 0.09), plastic2, 0, 1.4, -0.72);
-  add(printer, new THREE.BoxGeometry(1.7, 0.05, 0.1), metal, 0, 1.55, -0.24);
-  const teeth = new THREE.InstancedMesh(new THREE.ConeGeometry(0.028, 0.07, 4), metal, 40);
-  for (let i = 0; i < 40; i += 1) teeth.setMatrixAt(i, new THREE.Matrix4().makeTranslation(-0.82 + i * 0.042, 1.6, -0.24));
-  printer.add(teeth);
-  const led = add(printer, new THREE.CylinderGeometry(0.05, 0.05, 0.03, 20), new THREE.MeshStandardMaterial({ color: '#0d3', emissive: '#2bff5a', emissiveIntensity: 2 }), 0.95, 0.95, 1.26, false);
-  led.rotation.x = Math.PI / 2;
-  add(printer, box(0.34, 0.16, 0.06, 0.03), mat('#c33b2c', 0.5), 0.55, 0.95, 1.25);
-  add(printer, new THREE.PlaneGeometry(0.95, 0.19), new THREE.MeshStandardMaterial({ map: label(512, 100, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#e8e8e8'; g.font = 'bold 74px Overpass, Arial'; g.fillText('JG 80', 8, 74); }), transparent: true, roughness: 0.5 }), -0.6, 0.95, 1.256, false);
-
-  // ---- Laptop with the store ----
-  const lap = new THREE.Group();
-  lap.position.set(9.2, 0, -0.6);
-  lap.rotation.y = -0.1;
-  scene.add(lap);
-  const silver = mat('#c9ccce', 0.34, 0.75);
-  add(lap, box(5, 0.16, 3.3, 0.07), silver, 0, 0.09, 0);
-  const keys = new THREE.InstancedMesh(box(0.27, 0.05, 0.25, 0.02), mat('#1e2022', 0.7), 5 * 14);
-  for (let i = 0; i < 70; i += 1) keys.setMatrixAt(i, new THREE.Matrix4().makeTranslation(-2.05 + (i % 14) * 0.315, 0.185, -1.05 + Math.floor(i / 14) * 0.3));
-  lap.add(keys);
-  add(lap, box(1.6, 0.02, 0.95, 0.01), mat('#b4b7b9', 0.3, 0.6), 0, 0.175, 0.95);
-  const lidG = new THREE.Group();
-  lidG.position.set(0, 0.15, -1.6);
-  lap.add(lidG);
-  add(lidG, box(5, 3.2, 0.12, 0.06), silver, 0, 1.6, 0);
-  add(lidG, box(4.86, 3.06, 0.02, 0.01), mat('#0c0c0d', 0.25), 0, 1.6, 0.06);
-  const screens = ['shop1.webp', 'shop2.webp', 'shop3.webp', 'shop4.webp'].map(tex);
-  const glass = (map) => new THREE.MeshBasicMaterial({ map, toneMapped: false });
-  const shopScreen = add(lidG, new THREE.PlaneGeometry(4.62, 2.76), glass(screens[0]), 0, 1.6, 0.078, false);
-
-  // ---- Till ----
-  const till = new THREE.Group();
-  till.position.set(20.4, 0, -0.5);
-  till.rotation.y = -0.16;
-  scene.add(till);
-  add(till, box(4.4, 0.95, 3.4, 0.08), mat('#3a3c3f', 0.6, 0.2), 0, 0.5, -0.1);
-  const drawer = new THREE.Group();
-  till.add(drawer);
-  add(drawer, box(4.1, 0.6, 0.12, 0.04), mat('#2b2d2f', 0.5, 0.3), 0, 0.48, 1.62);
-  add(drawer, new THREE.CylinderGeometry(0.09, 0.09, 0.05, 24), metal, 0, 0.55, 1.7).rotation.x = Math.PI / 2;
-  add(drawer, new THREE.BoxGeometry(3.9, 0.06, 2.6), mat('#1a1b1c', 0.8), 0, 0.25, 0.3);
-  ['#7ea58f', '#c98f86', '#8fa6c4', '#cdb27a', '#a99ac0'].forEach((col, i) => {
-    for (let k = 0; k < 6; k += 1) add(drawer, new THREE.BoxGeometry(0.6, 0.018, 1.25), mat(col, 0.9), -1.52 + i * 0.76 + Math.sin(k * 5) * 0.02, 0.32 + k * 0.024, 0.7 + Math.cos(k * 3) * 0.03);
-  });
-  add(till, box(0.8, 0.9, 0.35, 0.1), plastic, 0, 1.4, -0.5);
-  add(till, box(1.7, 0.12, 1.2, 0.05), plastic, 0, 1.03, -0.4);
-  const head = new THREE.Group();
-  head.position.set(0, 2.85, -0.2);
-  head.rotation.x = -0.24;
-  till.add(head);
-  add(head, box(4.7, 2.95, 0.3, 0.12), plastic, 0, 0, 0);
-  add(head, new THREE.PlaneGeometry(4.36, 2.61), glass(tex('billing.webp')), 0, 0, 0.156, false);
-  const gun = new THREE.Group();
-  gun.position.set(3.35, 0.95, 0.9);
-  scene.add(gun);
-  till.add(gun);
-  add(gun, box(0.42, 1.25, 0.42, 0.14), mat('#e2e2de', 0.5), 0, -0.35, 0).rotation.x = 0.25;
-  add(gun, box(0.62, 0.45, 1.15, 0.17), mat('#e2e2de', 0.5), 0, 0.35, 0.3);
-  add(gun, box(0.5, 0.26, 0.05, 0.02), mat('#5a0d0d', 0.2), 0, 0.35, 0.87);
-
-  // ---- Shelf ----
-  const shelf = new THREE.Group();
-  shelf.position.set(31.6, 0, -1.2);
-  shelf.rotation.y = -0.08;
-  scene.add(shelf);
-  const rack = mat('#5b6468', 0.45, 0.6);
-  for (const x of [-3, 3]) for (const z of [-0.75, 0.75]) add(shelf, new THREE.BoxGeometry(0.12, 5.2, 0.12), rack, x, 2.6, z);
-  const goods = ['apples', 'coffee', 'tomatoes', 'pasta', 'lemons', 'milk', 'cookies', 'oranges', 'tea', 'peppers', 'cheese', 'bananas'];
-  const crates = [];
-  [0.35, 1.95, 3.55].forEach((y, r) => {
-    add(shelf, new THREE.BoxGeometry(6.1, 0.09, 1.65), rack, 0, y, 0);
-    for (let c = 0; c < 4; c += 1) {
-      const g = new THREE.Group();
-      const h = 0.95 + ((r * 4 + c) % 3) * 0.12;
-      add(g, box(1.22, h, 1.2, 0.02), board, 0, h / 2, 0);
-      add(g, new THREE.BoxGeometry(0.2, 0.005, 1.21), mat('#d9c39b', 0.6), 0, h + 0.002, 0, false);
-      add(g, new THREE.PlaneGeometry(0.86, 0.7), new THREE.MeshStandardMaterial({ map: tex(`../assets/img/${goods[r * 4 + c]}.webp`), roughness: 0.7 }), 0, h * 0.5, 0.606, false);
-      g.position.set(-2.2 + c * 1.46, y + 0.05, 0);
-      g.rotation.y = Math.sin(r * 7 + c * 3) * 0.07;
-      g.userData = { y: y + 0.05, wait: (c + r * 4) / 12 };
-      shelf.add(g);
-      crates.push(g);
+  printer.position.set(-0.35, 0.8, -1.02);
+  printer.rotation.y = 0.12;
+  shops[0].q.add(printer);
+  add(printer, box(0.4, 0.2, 0.34, 0.03), plastic, 0, 0.1, 0);
+  add(printer, box(0.38, 0.05, 0.22, 0.02), mat('#3a3d41', 0.6), 0, 0.21, 0.05);
+  add(printer, box(0.06, 0.025, 0.01, 0.004), mat('#a5301f', 0.5), 0.12, 0.13, 0.17);
+  const slip = new THREE.PlaneGeometry(0.27, 0.6, 1, 24);
+  const slipMesh = add(printer, slip, new THREE.MeshStandardMaterial({ map: bill, side: THREE.DoubleSide, roughness: 0.9 }), 0, 0.215, -0.08);
+  const slipBase = slip.attributes.position.clone();
+  const feed = (k) => {
+    const p = slip.attributes.position;
+    for (let i = 0; i < p.count; i += 1) {
+      const s = slipBase.getY(i) + 0.3 - (1 - k) * 0.6;
+      p.setY(i, Math.max(-0.05, s));
+      p.setZ(i, s > 0 ? -s * s * 0.32 : 0);
     }
+    p.needsUpdate = true;
+    slip.computeVertexNormals();
+  };
+
+  const extras = [
+    () => [
+      place(0, 'wooden_table_02', -0.1, 0, -1.05, 0, 1.0), place(0, 'plastic_monobloc_chair_01', 1.12, 0, -1.2, -0.7),
+      place(0, 'potted_plant_02', -0.35, 0.0, 0.55, 0.4, 0.85, { out: true }), place(0, 'classic_laptop', 0.25, 0.8, -1.05, -0.2, 0.62),
+      place(0, 'exterior_aircon_unit', -3.1, 2.72, 0.24, 0, 0.8, { out: true, pick: (o) => !/rusted/.test(o.name) }),
+      place(0, 'utility_box_01', -3.2, 0, 0.35, 0.05, 1, { out: true }),
+    ],
+    () => [
+      place(1, 'painted_wooden_cabinet', -0.2, 0, -1.15, 0, 0.92),
+      place(1, 'classic_laptop', -0.28, 1.09, -1.12, 0.06, 1.05, { then: (h, c) => c.traverse((o) => { if (/screen/.test(o.name)) laptop(h, o); }) }),
+      place(1, 'rubber_boots', 1.05, 0, -0.55, -0.35, 1.05, { pick: (o) => !/dirty/.test(o.name) }),
+      place(1, 'plastic_crate_02', -1.25, 0, -0.6, 0.3), place(1, 'small_lpg_tank', -3.25, 0, 0.45, 1, 1, { out: true }),
+      place(1, 'wooden_broom', -0.52, 0, 0.12, 0.1, 0.95, { out: true, then: (h) => { h.rotation.x = -0.07; } }),
+    ],
+    () => [
+      place(2, 'WoodenTable_03', -0.55, 0, -1.05, 0, 1.12), place(2, 'CashRegister_01', -0.72, 0.93, -1.05, 0.22, 0.86), place(2, 'wooden_table_02', 0.85, 0, -1.02, 0, 0.98),
+      place(2, 'bananas', 0.3, 0.79, -0.85, 0.6, 1, { pick: (o) => /bunch/.test(o.name) || o.children.length }), place(2, 'plastic_monobloc_chair_01', -0.62, 0.0, 0.62, 0.5, 1, { out: true }),
+    ],
+    () => [place(3, 'steel_frame_shelves_01', -0.62, 0, -1.3, 0, 0.106), place(3, 'steel_frame_shelves_01', 0.62, 0, -1.3, 0, 0.106), place(3, 'hand_truck', -0.75, 0, 0.35, 0.5, 1, { out: true }), ...stock()],
+    () => [place(4, 'cardboard_box_01', -1.1, 0, -1.6, 0.3, 1.2), place(4, 'cardboard_box_01', -0.98, 0.41, -1.62, -0.2, 1.05), place(4, 'cardboard_box_01', -1.2, 0, -1.1, 1.4, 1.1), place(4, 'plastic_crate_02', 1.25, 0, -1.5, 0.1), place(4, 'potted_plant_02', -3.2, 0, 0.5, 2, 0.9, { out: true })],
+    () => [
+      place(5, 'wooden_ladder', 0.35, 0, 0.72, 0.45, 1.35, { out: true }), place(5, 'oil_tin', 1.2, 0.0, 0.8, 0.4, 1, { out: true }), place(5, 'oil_tin', 1.5, 0, 0.65, 2, 0.8, { out: true }),
+      place(5, 'wooden_broom', 3.25, 0, 0.12, 0, 0.95, { out: true, then: (h) => { h.rotation.x = -0.07; } }), place(5, 'cardboard_box_01', 0.9, 0, -1.5, 0.4, 1.2),
+      place(5, 'plastic_monobloc_chair_01', -0.6, 0, -1.4, 0.4),
+    ],
+  ];
+  const crates = [];
+  function stock() {
+    const out = [];
+    [0.12, 0.55, 0.985, 1.42, 1.855].forEach((y, r) => [-0.9, -0.36, 0.36, 0.9].forEach((x, c) => {
+      const i = r * 4 + c;
+      if (i === 6 || i === 13) return;
+      out.push(place(3, i % 3 === 1 ? 'plastic_crate_02' : 'cardboard_box_01', x, y, -1.3, Math.sin(i * 9) * 0.12 + (i % 2 ? 1.57 : 0), i % 3 === 1 ? 0.88 : 0.95, { then: (h) => { h.userData = { y, wait: i / 20 }; crates.push(h); } }));
+    }));
+    return out;
+  }
+  const screens = ['shop1.webp', 'shop2.webp', 'shop3.webp', 'shop4.webp'].map((u) => tex(u));
+  let shopScreen;
+  function laptop(holder, screen) {
+    const g = new THREE.Group();
+    shopScreen = add(g, new THREE.PlaneGeometry(0.435, 0.262), glass(screens[0]), 0, 0, 0, false);
+    screen.updateWorldMatrix(true, true);
+    holder.updateWorldMatrix(true, true);
+    const b = new THREE.Box3().setFromObject(screen).applyMatrix4(holder.matrixWorld.clone().invert());
+    g.position.set(0, (b.min.y + b.max.y) / 2 + 0.012, b.max.z + 0.002);
+    g.rotation.x = -0.1;
+    holder.add(g);
+  }
+  // Product photographs pegged on a string.
+  const string = add(shops[1].q, new THREE.CylinderGeometry(0.004, 0.004, OPEN.w, 5), iron, 0, 2.21, -0.75, false);
+  string.rotation.z = Math.PI / 2;
+  const prints = ['rainbow-umbrella', 'road-raincoat', 'canvas-backpack', 'field-boots', 'town-umbrella', 'hill-jacket'].map((k, i) => {
+    const g = new THREE.Group();
+    g.position.set(-1.32 + i * 0.53, 2.21, -0.74);
+    add(g, new THREE.PlaneGeometry(0.42, 0.52), mat('#f4f1e8', 0.8, 0, { side: THREE.DoubleSide }), 0, -0.27, 0);
+    const t = tex(`../img/${k}.webp`);
+    const m = add(g, new THREE.PlaneGeometry(0.38, 0.42), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }), 0, -0.24, 0.002, false);
+    m.receiveShadow = true;
+    add(g, box(0.02, 0.06, 0.02, 0.004), mat('#b98a4e', 0.8), 0, -0.01, 0.006);
+    shops[1].q.add(g);
+    return g;
   });
-  add(shelf, box(6.3, 0.95, 0.12, 0.03), new THREE.MeshStandardMaterial({ color: '#fff', roughness: 0.5, map: label(1024, 156, (g, w, h) => { g.fillStyle = '#b5281e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textBaseline = 'middle'; fitText(g, shop, w - 90, 104, '900 $px Overpass, Arial'); g.fillText(shop, (w - g.measureText(shop).width) / 2, h / 2 + 8); }) }), 0, 5.55, 0.72);
+  monitor(2, 0.95, 0.785, -1.05, 0.98, tex('billing.webp'), -0.12);
+  const map4 = tex('delivery.webp');
+  const wallMap = new THREE.Group();
+  add(wallMap, box(1.86, 1.14, 0.03, 0.01), plastic, 0, 0, 0);
+  add(wallMap, new THREE.PlaneGeometry(1.8, 1.076), glass(map4), 0, 0, 0.017, false);
+  wallMap.position.set(0.25, 1.5, -room.d + 0.06);
+  shops[4].q.add(wallMap);
 
   // ---- Scooter ----
   const scoot = new THREE.Group();
@@ -340,173 +655,226 @@ function start() {
   add(scoot, new THREE.SphereGeometry(0.085, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#ffedc2', emissiveIntensity: 1.6 }), 0.76, 1.4, 0, false).scale.x = 0.5;
   for (const z of [-0.26, 0.26]) { const s = add(scoot, new THREE.CylinderGeometry(0.012, 0.012, 0.24, 8), metal, 0.62, 1.55, z); s.rotation.x = z; const m = add(scoot, new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), metal, 0.62, 1.68, z * 1.16); m.rotation.z = Math.PI / 2; }
   add(scoot, box(0.72, 0.68, 0.7, 0.05), mat('#f4f2ec', 0.55), -0.98, 1.37, 0);
-  const side = new THREE.MeshStandardMaterial({ roughness: 0.55, map: label(256, 230, (g, w, h) => { g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b5281e'; g.fillRect(0, h - 56, w, 34); g.textBaseline = 'middle'; g.fillStyle = '#1b1b1d'; const words = shop.split(' '); const rows = words.length > 1 ? [words[0], words.slice(1).join(' ')] : [shop]; rows.forEach((r, i) => { fitText(g, r, w - 34, 62, '900 $px Overpass, Arial'); g.fillText(r, (w - g.measureText(r).width) / 2, rows.length > 1 ? 56 + i * 66 : 92); }); }) });
-  for (const z of [1, -1]) { const m = add(scoot, new THREE.PlaneGeometry(0.6, 0.54), side, -0.98, 1.37, z * 0.353, false); if (z < 0) m.rotation.y = Math.PI; }
-  scoot.scale.setScalar(1.22);
+  const sideMat = new THREE.MeshStandardMaterial({ roughness: 0.55, map: label(256, 230, (g, w, h) => { g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b5281e'; g.fillRect(0, h - 56, w, 34); g.textBaseline = 'middle'; g.fillStyle = '#1b1b1d'; const words = shop.split(' '); const rows = words.length > 1 ? [words[0], words.slice(1).join(' ')] : [shop]; rows.forEach((r, i) => { paint(g, r, w / 2, rows.length > 1 ? 78 + i * 64 : 110, 60, w - 34, 'block', { fill: '#1b1b1d' }); }); }, true) });
+  for (const z of [1, -1]) { const m = add(scoot, new THREE.PlaneGeometry(0.6, 0.54), sideMat, -0.98, 1.37, z * 0.353, false); if (z < 0) m.rotation.y = Math.PI; }
+  scoot.scale.setScalar(0.92);
+
 
   // ---- Camera ----
-  // x is where the paper has reached; the rest is where to look from.
-  const stops = [
-    { len: 3.55, eye: V(-1.0, 3.6, 11.4), at: V(-2.25, 2.55, 0), eyeM: V(0.9, 6.2, 22), atM: V(0.1, 6.75, 0) },
-    { x: 13, eye: V(6.6, 4.4, 12.2), at: V(6.6, 1.5, 0), eyeM: V(8.4, 6.4, 17.5), atM: V(9.2, 3.7, 0) },
-    { x: 24, eye: V(17.4, 4.6, 12.2), at: V(17.7, 1.8, 0), eyeM: V(19.8, 6.6, 18.5), atM: V(20.6, 4.5, 0) },
-    { x: 35.5, eye: V(28.4, 4.6, 14.2), at: V(28.8, 2.95, 0), eyeM: V(31, 6.6, 22.5), atM: V(31.7, 5.2, 0) },
-    { x: 44.6, eye: V(38.2, 3.6, 13.6), at: V(39.6, 2.5, 0), eyeM: V(41.5, 5.8, 20.5), atM: V(42.1, 4.7, 0) },
-    { x: 58.5, eye: V(52.6, 3.3, 11), at: V(53.9, 1.25, 0.5), eyeM: V(55, 5.4, 15.5), atM: V(55.7, 3.3, 0.6) },
-  ].map((s) => ({ ...s, len: s.len || lengthAtX(s.x) }));
-
   const sections = [...document.querySelectorAll('[data-stop]')];
-  let tip = 0;
-  let goal = 0;
+  const papers = sections.map((s) => s.querySelector('.bill'));
   let seen = 0;
+  let lastScoot = 0;
+  let shown = 0;
+  let night = -1;
   const eye = V(0, 0, 0);
   const at = V(0, 0, 0);
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  let dirty = 4;
-  addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; dirty = 40; });
-  addEventListener('scroll', () => { dirty = 40; }, { passive: true });
+  addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; wake(40); });
+  addEventListener('scroll', () => wake(40), { passive: true });
+  // A push on the shutter makes it jump and rattle.
+  canvasEl.addEventListener('click', () => { const s = shops[clamp(Math.round(seen), 0, COUNT - 1)]; s.kick = s.open > 1.2 ? -3.4 : 3.4; wake(120); });
 
-  function where() { // 0 at the first section, 1 at the second, and so on.
-    const mid = innerHeight / 2;
+  function where() {
+    const m = innerHeight / 2;
     let i = 0;
-    sections.forEach((s, j) => { const r = s.getBoundingClientRect(); if (r.top + r.height / 2 <= mid) i = j; });
+    sections.forEach((s, j) => { const r = s.getBoundingClientRect(); if (r.top + r.height / 2 <= m) i = j; });
     const a = sections[i].getBoundingClientRect();
     const b = sections[i + 1] && sections[i + 1].getBoundingClientRect();
-    if (!b) return i;
     const ca = a.top + a.height / 2;
-    const cb = b.top + b.height / 2;
-    return i + clamp((mid - ca) / (cb - ca));
+    if (!b) return i + clamp((m - ca) / a.height, 0, 0.5);
+    return i + clamp((m - ca) / (b.top + b.height / 2 - ca));
   }
+  let dist = 8;
   function size() {
     const w = canvasEl.clientWidth;
     const h = canvasEl.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small() ? 1.6 : 1.5));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small() ? 1.75 : 1.5));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = small() ? 34 : clamp(32 * (1.72 / camera.aspect), 30, 44);
+    const t = Math.tan(camera.fov * Math.PI / 360);
+    dist = small() ? 3.75 / 2 / t / camera.aspect : Math.max(4.2 / 2 / t, 7.1 / 2 / t / camera.aspect);
+    camera.clearViewOffset();
+    if (small()) camera.setViewOffset(w, h, 0, h * 0.2, w, h);
     camera.updateProjectionMatrix();
-    dirty = 10;
+    wake(20);
   }
   addEventListener('resize', size);
   size();
 
-  const lengthTorn = lengthAtX(2.6);
-  // Models pop up when the paper gets near and fold away behind it.
-  const pop = (g, n) => {
-    const come = clamp((seen - n + 0.78) / 0.3);
-    const go = clamp((seen - n - 0.45) / 0.25);
-    const over = come < 1 ? 1 + 2.4 * (come - 1) ** 3 + 1.4 * (come - 1) ** 2 : 1;
-    const v = (n === 0 ? 1 : Math.max(0, over)) * (1 - ease(go));
-    g.scale.setScalar(Math.max(0.001, v));
-    g.visible = v > 0.002;
-  };
-  const texts = sections.map((s) => s.firstElementChild);
-  const scootHome = lengthAtX(36.6);
+  // Lays the paper of each section on the wall, in the same perspective as the scene.
+  const PXM = 200;
+  const view = new THREE.Matrix4();
+  const work = new THREE.Matrix4();
+  const page = new THREE.Matrix4();
+  function paste(w) {
+    const cw = canvasEl.clientWidth;
+    const ch = canvasEl.clientHeight;
+    const top = canvasEl.getBoundingClientRect().top;
+    view.set(cw / 2, 0, 0, cw / 2, 0, -ch / 2, 0, ch / 2 + top, 0, 0, 1, 0, 0, 0, 0, 1);
+    view.multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse);
+    papers.forEach((e, n) => {
+      const far = Math.abs(w - n);
+      if (small()) {
+        const o = clamp(1.9 - far * 4);
+        e.style.transform = `translateY(${(1 - o) * 60}%) rotate(${(n % 2 ? 1 : -1) * 0.5}deg)`;
+        e.style.opacity = o > 0 ? 1 : 0;
+        e.style.visibility = o > 0 ? 'visible' : 'hidden';
+        return;
+      }
+      e.style.opacity = 1;
+      e.style.visibility = far < 0.86 ? 'visible' : 'hidden';
+      if (far >= 0.86) return;
+      const ew = e.offsetWidth;
+      const eh = e.offsetHeight;
+      work.makeRotationZ([-0.012, 0.014, -0.02, 0.01, -0.013, 0.016][n]);
+      work.setPosition(X(n) - 2.05 + (n ? 0 : 0.02), 1.5, shops[n].g.position.z + 0.012);
+      page.set(1 / PXM, 0, 0, -ew / 2 / PXM, 0, -1 / PXM, 0, eh / 2 / PXM, 0, 0, 1, 0, 0, 0, 0, 1);
+      const m = view.clone().multiply(work).multiply(page).elements;
+      for (const k of [2, 6, 10, 14]) m[k] = k === 10 ? 1 : 0;
+      e.style.transform = `matrix3d(${m.map((v) => v / m[15]).map((v) => v.toFixed(7)).join(',')})`;
+    });
+  }
+
   let last = 0;
-  let lastScoot = scootHome;
-  let shown = 0;
+  let born = 0;
+  const swayOn = !still && !small();
   function draw(ms) {
     requestAnimationFrame(draw);
-    const now = ms / 1000;
+    frame(ms / 1000);
+  }
+  function frame(now, force) {
     const dt = Math.min(0.05, now - last || 0.016);
     last = now;
-    if (canvasEl.getBoundingClientRect().bottom < 0 || document.hidden) return;
+    if (!force && (canvasEl.getBoundingClientRect().bottom < 0 || document.hidden)) return;
     const w = where();
-    const i = Math.min(stops.length - 2, Math.floor(w));
-    const k = w - i;
-    const hold = ease(clamp((k - 0.12) / 0.76)); // Rest a little at each stop.
-    goal = stops[i].len + (stops[i + 1].len - stops[i].len) * hold;
-    const intro = still ? 1 : clamp(now - born, 0, 2.6) / 2.6;
-    if (w < 0.02) goal = 0.5 + (stops[0].len - 0.5) * (Math.floor(intro * 13) + clamp((intro * 13 % 1) * 1.8)) / 13; // Printed line by line.
-    const before = tip;
-    tip += (goal - tip) * (still ? 1 : 1 - Math.exp(-dt * 7));
-    seen += (w - seen) * (still ? 1 : 1 - Math.exp(-dt * 5));
-    if (Math.abs(goal - tip) > 0.002 || Math.abs(w - seen) > 0.001 || intro < 1) dirty = Math.max(dirty, 12);
+    const go = still || force ? 1 : 1 - Math.exp(-dt * 6);
+    seen += (w - seen) * go;
+    if (Math.abs(w - seen) > 0.0008) wake(12);
+    let busy = false;
+    const intro = still || force ? 1 : clamp((now - born - 0.2) / 1.3);
+    if (intro < 1) wake(20);
+
+    shops.forEach((s, n) => {
+      const goal = OPEN.h * [0.985, 0.985, 0.985, 0.985, 0.985, 0.62][n] * ease(clamp((seen - n + (n ? 0.2 : -0.03)) / 0.24)) * (1 - ease(clamp((seen - n - 0.55) / 0.25)));
+      if (force) { s.open = goal; s.speed = 0; } else {
+        s.speed += ((goal - s.open) * 90 - s.speed * 13) * dt + s.kick;
+        s.kick = 0;
+        s.open += s.speed * dt;
+        if (s.open < 0) { s.open = 0; s.speed *= -0.32; }
+        if (s.open > OPEN.h) { s.open = OPEN.h; s.speed *= -0.3; }
+      }
+      const move = Math.abs(s.speed);
+      if (move > 0.02) busy = true;
+      if (Math.abs(s.open - s.was) > 0.0005 || move > 0.02) {
+        s.sh.pose(s.open, still ? 0 : clamp(move * 0.3), now);
+        s.foot.position.y = s.open;
+        s.foot.rotation.z = still ? 0 : Math.sin(now * 47) * clamp(move * 0.3) * 0.004;
+        s.was = s.open;
+      }
+      s.g.visible = Math.abs(X(n) - at.x) < BAY * 2.4;
+    });
+    if (busy) wake(4);
+    if (swayOn) wake(1);
     if (dirty <= 0) return;
     dirty -= 1;
 
-    const count = Math.max(2, Math.floor(tip / LEN * N));
-    // The part behind the camera is torn off.
-    const torn = Math.floor(ease(clamp((seen - 0.5) / 0.35)) * lengthTorn / LEN * N);
-    paperGeo.setDrawRange(torn * 6, Math.max(6, (count - torn) * 6));
-    paperUniforms.tip.value = tip;
-    const speed = Math.abs(tip - before) / dt;
-    printer.position.y = speed > 0.3 && !still ? Math.sin(now * 90) * 0.006 : 0;
-    led.material.emissiveIntensity = speed > 0.3 ? 1 + Math.sin(now * 30) : 2;
-
-    const j = Math.min(stops.length - 2, Math.floor(seen));
-    const q = ease(clamp((seen - j - 0.12) / 0.76));
-    const A = stops[j];
-    const B = stops[j + 1];
+    // Walk: rest at each shop, look ahead on the way.
+    const j = Math.min(COUNT - 2, Math.floor(seen));
+    const part = clamp(seen - j);
+    const q = ease(clamp((part - 0.26) / 0.48));
+    const lead = ease(clamp((part - 0.22) / 0.42));
     const m = small();
-    eye.copy(m ? A.eyeM : A.eye).lerp(m ? B.eyeM : B.eye, q);
-    at.copy(m ? A.atM : A.at).lerp(m ? B.atM : B.at, q);
+    const dx = m ? OPEN.x : 0.12;
     const swing = Math.sin(q * Math.PI);
-    eye.z += swing * 3;
-    eye.y += swing * 1.4;
-    mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 4);
-    mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 4);
-    camera.position.set(eye.x + mouse.sx * 1.8, eye.y - mouse.sy * 1.1, eye.z);
+    const near = shops[clamp(Math.round(seen), 0, COUNT - 1)].open / OPEN.h;
+    eye.set(mix(X(j), X(j + 1), q) + dx - 0.25, mix(1.62, 1.5, swing), dist * mix(1, 0.94, near * (1 - swing)) + swing * 0.7);
+    at.set(mix(X(j), X(j + 1), lead) + dx, m ? 1.75 : 1.79, 0);
+    if (!still) { eye.z -= (1 - ease(intro)) * 1.6; eye.x += (1 - ease(intro)) * 0.8; }
+    const f = Math.min(1, dt * 4);
+    mouse.sx += (mouse.x - mouse.sx) * f;
+    mouse.sy += (mouse.y - mouse.sy) * f;
+    camera.position.set(eye.x + mouse.sx * 0.9, eye.y - mouse.sy * 0.35, eye.z);
     camera.lookAt(at);
-    sun.position.set(at.x - 6, 15, 9);
-    sun.target.position.set(at.x + 2, 0, 0);
+    camera.updateMatrixWorld();
 
-    [printer, lap, till, shelf].forEach((g, n) => pop(g, n));
-    texts.forEach((e, n) => {
-      const o = clamp(1.3 - Math.abs(w - n) * 3.4);
-      e.style.opacity = o;
-      e.style.visibility = o > 0.02 ? 'visible' : 'hidden';
+    // The day goes by along the street.
+    const day = clamp(seen / 4.7);
+    const e = day ** 1.5;
+    const dir = V(mix(-0.5, 0.75, day), mix(0.92, 0.4, day), 0.85).normalize();
+    sun.target.position.set(at.x, 1.6, 0);
+    sun.position.copy(sun.target.position).addScaledVector(dir, 20);
+    sun.intensity = mix(5.2, 2.1, e);
+    sun.color.setRGB(1, mix(0.89, 0.66, e), mix(0.72, 0.42, e));
+    scene.environmentIntensity = mix(1.05, 0.72, e);
+    scene.environmentRotation.y = 0.6;
+    renderer.toneMappingExposure = mix(0.95, 1.12, e);
+    if (Math.abs(night - e) > 0.004) { night = e; sky.material.color.setRGB(mix(1, 0.42, e), mix(1, 0.36, e), mix(1, 0.5, e)); papers.forEach((p) => p.style.setProperty('--dim', mix(0.985, 0.8, e).toFixed(3))); }
+    palms.forEach((p, i) => {
+      p.visible = Math.abs(p.userData.x - at.x) < 8;
+      p.position.set(p.userData.x, p.userData.y, 0).addScaledVector(dir, 7.5);
+      if (swayOn) p.children.forEach((c, k) => { c.rotation.z = c.userData.r + Math.sin(now * 0.9 + k * 1.3 + i) * 0.035 + Math.sin(now * 2.3 + k) * 0.012; });
     });
-    // Laptop opens, screen changes.
-    const near = (n) => clamp(1.35 - Math.abs(seen - n) * 1.5);
-    lidG.rotation.x = 1.45 - 1.72 * ease(near(1));
-    const pick = Math.floor(clamp((seen - 0.72) / 0.6, 0, 0.999) * 4);
-    if (pick !== shown) { shown = pick; shopScreen.material.map = screens[pick]; }
-    // Till: the drawer springs out.
-    const open = ease(clamp((seen - 1.72) / 0.22)) * (1 - ease(clamp((seen - 2.4) / 0.2)));
-    drawer.position.z = open * 1.35;
-    head.rotation.y = Math.sin(seen * 2) * 0.05;
-    // Boxes fall into place.
+
+    // Tube lights stutter on when a shutter opens.
+    const c = clamp(Math.floor(seen + 0.5), 0, COUNT - 1);
+    [c, clamp(c + (seen > c ? 1 : -1), 0, COUNT - 1)].forEach((n, i) => {
+      const k = clamp((shops[n].open / OPEN.h - 0.25) / 0.35);
+      const on = k <= 0 ? 0 : k < 1 && !still ? (Math.sin(k * 40) > 0.1 ? 0.8 : 0.12) : 1;
+      tubeMat[n].emissiveIntensity = on * 3;
+      spill[i].intensity = i && n === c ? 0 : on * mix(7, 9, e);
+      spill[i].position.set(X(n) + OPEN.x, 2.15, -1.35);
+    });
+    feed(ease(clamp((shops[0].open / OPEN.h - 0.3) / 0.65)));
+    const pick = Math.floor(clamp((seen - 0.86) / 0.4, 0, 0.999) * 4);
+    if (shopScreen && pick !== shown) { shown = pick; shopScreen.material.map = screens[pick]; }
+    prints.forEach((p, i) => { p.rotation.x = Math.sin(now * 1.4 + i) * 0.03 + clamp(shops[1].speed * 0.12, -0.5, 0.5); });
     crates.forEach((g) => {
-      const t = clamp((seen - 2.3 - g.userData.wait * 0.42) / 0.2);
-      const drop = (1 - t) ** 2 * 7;
-      const bounce = t > 0.75 ? Math.sin((t - 0.75) * 12.56) * 0.09 : 0;
-      g.position.y = g.userData.y + drop + bounce;
+      const t = clamp((seen - 2.8 - g.userData.wait * 0.13) / 0.08);
+      g.position.y = g.userData.y + (1 - t) ** 2 * 0.5;
       g.visible = t > 0;
     });
-    // Scooter follows the end of the paper.
-    const s = clamp(tip - 2.6, scootHome, LEN - 1);
-    const f = frameAt(s);
-    const up = f.n;
-    scoot.matrixAutoUpdate = false;
-    const basis = new THREE.Matrix4().makeBasis(f.t, up, new THREE.Vector3().crossVectors(f.t, up));
-    basis.setPosition(f.p.clone().addScaledVector(up, 0.015));
-    scoot.matrix.copy(basis).scale(V(1.22, 1.22, 1.22));
-    scoot.visible = seen > 2.6;
-    wheels.forEach((g) => { g.rotation.z -= (s - lastScoot) / 0.33; });
-    lastScoot = s;
+    // The scooter comes out of the shop and turns along the pavement.
+    const r = ease(clamp((seen - 3.98) / 0.26));
+    const z = mix(-1.35, 0.72, clamp(r * 1.25));
+    const turn = mix(-Math.PI / 2, 0.12, ease(clamp((r - 0.3) / 0.7)));
+    scoot.position.set(X(4) + OPEN.x + mix(0.35, 0.15, r), mix(0.1, 0.02, clamp((r - 0.45) * 4)), shops[4].g.position.z + z);
+    scoot.rotation.y = turn;
+    scoot.rotation.x = Math.sin(r * Math.PI) * 0.1;
+    scoot.visible = seen > 3 && seen < 5.2;
+    wheels.forEach((g) => { g.rotation.z -= (r - lastScoot) * 9; });
+    lastScoot = r;
 
+    paste(w);
     renderer.render(scene, camera);
   }
 
-  const born = performance.now() / 1000 + 0.35;
-  labels.forEach((f) => f());
   const input = document.querySelector('#shopName');
+  let wipe = 0;
   const rename = () => {
-    shop = (input.value.trim() || 'Your business').toUpperCase().slice(0, 24);
-    labels.forEach((f) => f());
+    shop = (input.value.trim() || 'Your shop').toUpperCase().slice(0, 24);
+    clearTimeout(wipe);
+    wipe = setTimeout(() => { labels.filter((l) => l.named).forEach((l) => l.run()); wake(30); }, 120);
     document.querySelectorAll('[data-name]').forEach((e) => { e.textContent = input.value.trim() || 'my business'; });
-    dirty = 30;
   };
   input.addEventListener('input', rename);
-  Promise.all([document.fonts.load('900 40px Overpass'), document.fonts.load('40px "Fragment Mono"')]).then(rename, rename);
-  document.documentElement.classList.add('live');
-  requestAnimationFrame(draw);
+  const fonts = ['40px Shrikhand', '40px "Bowlby One"', '700 40px "Oleo Script"', '700 40px "Baloo Chettan 2"', '600 40px Hind'].map((f) => document.fonts.load(f)).concat(document.fonts.load('700 40px "Baloo ML"', 'ജി'));
+  root.classList.add('live');
+  Promise.allSettled(fonts).then(() => {
+    rename();
+    labels.forEach((l) => l.run());
+    renderer.compile(scene, camera);
+    born = performance.now() / 1000;
+    root.classList.add('ready');
+    if (new URLSearchParams(location.search).has('step')) window.frame = (t) => { wake(5); frame(t, true); }; else requestAnimationFrame(draw);
+    // The first shop loads first, then the rest one after the other.
+    window.loaded = extras.reduce((p, f) => p.then(() => Promise.all(f())), Promise.resolve()).then(() => { root.dataset.loaded = '1'; });
+  });
 }
 
 try {
   start();
 } catch (error) {
   console.warn(error);
-  document.documentElement.classList.add('flat');
+  root.classList.add('flat');
 }

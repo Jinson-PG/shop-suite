@@ -32,4 +32,4 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 
 ## Services page
 
-`work/` is a page with a 3D scene made in Three.js. A receipt leaves a printer and becomes the road between the demos. Type a shop name and it appears on the receipt, the shelf and the scooter. The source is `work/scene.js`. To build it: `npm i three esbuild`, then `npx esbuild work/scene.js --bundle --minify --format=iife --outfile=work/scene.min.js`.
+`work/` is a street of shops in 3D, made with Three.js. Scrolling walks along the street and rolls the shutters up. Type a shop name and it is painted on the boards. The walls, road, roof and most objects are photo scans from [Poly Haven](https://polyhaven.com) (CC0). The fonts are open source (OFL). The source is `work/scene.js`. To build it: `npm i three esbuild`, then `npx esbuild work/scene.js --bundle --minify --format=iife --outfile=work/scene.min.js`.

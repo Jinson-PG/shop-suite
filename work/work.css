@@ -1,64 +1,102 @@
+@font-face{font-family:Shrikhand;src:url(s/shrikhand-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:"Bowlby One";src:url(s/bowlby-one-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:"Oleo Script";font-weight:700;src:url(s/oleo-script-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:"Baloo Chettan 2";font-weight:700;src:url(s/baloo-chettan-2-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:"Baloo ML";font-weight:700;src:url(s/baloo-chettan-2-malayalam-700-normal.woff2);font-display:swap}
+@font-face{font-family:Hind;font-weight:400;src:url(s/hind-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Hind;font-weight:600;src:url(s/hind-latin-600-normal.woff2);font-display:swap}
 @view-transition{navigation:auto}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:#8fbdd6;color:#1b1b1d;font:18px/1.5 Overpass,"Highway Gothic",Arial,sans-serif}
-h1,h2,p,dl,dd,blockquote{margin:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#2a2b2c;color:#1a1a18;font:18px/1.45 Hind,Arial,sans-serif;overflow-x:clip}
+h1,h2,p,ul,blockquote{margin:0;padding:0}
 a{color:inherit;text-underline-offset:4px}
-:focus-visible{outline:3px solid #1b1b1d;outline-offset:3px}
-header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:16px;padding:20px max(22px,calc(50% - 660px));pointer-events:none}
-header>*{pointer-events:auto}
-header nav{display:flex;gap:26px}
+:focus-visible{outline:3px solid #1d3f8a;outline-offset:3px}
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto;background:#1a1a18;color:#f7f3e8;padding:9px 18px 6px}
+header b{font:400 18px/1.4 "Bowlby One",Impact,sans-serif}
+header nav{display:flex;gap:24px;font-weight:600}
+header a{text-decoration:none}
+header a:hover{text-decoration:underline}
 .stage{position:relative}
-#scene{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;background:#8fbdd6}
-.stop{position:relative;height:210vh;padding:0 max(22px,calc(50% - 660px));pointer-events:none}
+.sight{position:absolute;inset:0}
+#scene{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;background:#7da7a6;opacity:0;transition:opacity .5s;cursor:pointer}
+.ready #scene{opacity:1}
+.stop{position:relative;height:210vh;pointer-events:none}
 .stop.first{height:100vh;height:100svh}
-.stop.end{height:150vh}
-.stop>div{position:sticky;top:calc(50vh - 190px);width:min(400px,34vw)}
-.first>div{top:calc(50vh - 230px);padding-top:calc(50vh - 230px);width:min(470px,37vw)}
-.stop a,.stop input,.stop label{pointer-events:auto}
-h1{font-weight:900;font-size:clamp(40px,4.7vw,72px);line-height:1;letter-spacing:-.02em;margin-bottom:20px}
-h2{font-weight:900;font-size:clamp(36px,4.1vw,62px);line-height:1;letter-spacing:-.02em;margin-bottom:16px}
-label{display:block;font-weight:700;margin:26px 0 6px}
-input{width:100%;height:58px;border:0;border-bottom:4px solid #1b1b1d;background:#fbfbf8;padding:4px 14px 0;font:24px "Fragment Mono",monospace;color:inherit;border-radius:0}
-.hint{margin-top:10px;font-size:16px}
-.go,button{display:inline-block;background:#b5281e;color:#fff;font-weight:700;text-decoration:none;padding:13px 22px 11px;margin-top:20px;border:0;font-size:18px;font-family:inherit;cursor:pointer}
-.go:hover,button:hover{background:#8e1c14}
+.stop.end{height:170vh}
+/* Handbills: cheap coloured paper, one black ink. */
+.bill{position:fixed;z-index:2;top:0;left:0;width:350px;transform-origin:0 0;pointer-events:auto;padding:22px 22px 24px;background:var(--p) url(s/paper.webp);background-size:420px;background-blend-mode:soft-light;filter:brightness(var(--dim,1));visibility:hidden;box-shadow:0 1px 3px #0007;clip-path:polygon(0 1%,3% 0,31% .6%,62% 0,97% .7%,100% 2.5%,99.4% 38%,100% 71%,99% 98%,95% 100%,58% 99.3%,24% 100%,2% 99.2%,0 96%,.7% 60%)}
+.white{--p:#eee9dc}.pink{--p:#eeb0b6}.yellow{--p:#f0cf4a}.green{--p:#a9cb9b}
+.bill h1,.bill h2{font:400 39px/1.02 "Bowlby One",Impact,sans-serif;letter-spacing:-.01em;margin-bottom:12px}
+.bill h1{font-size:31px;line-height:1.08}
+.bill p{font-size:18px;line-height:1.36}
+label{display:block;font-weight:600;margin:14px 0 5px}
+input{width:100%;height:50px;border:3px solid #1a1a18;background:#fffdf5;padding:5px 12px 0;font:400 23px "Bowlby One",Impact,sans-serif;color:#a5301f;border-radius:0}
+input::placeholder{font:400 20px Hind,Arial,sans-serif;color:#5c5a52}
+.bill .hint{font-size:16px;margin-top:8px}
+.go,button{display:inline-block;background:#1a1a18;color:#f7f3e8;font:600 18px/1.2 Hind,Arial,sans-serif;text-decoration:none;padding:12px 18px 9px;margin-top:16px;border:0;border-radius:0;cursor:pointer}
+.go:hover,button:hover{background:#a5301f}
 .pic{display:none;width:100%;height:auto;margin-bottom:14px}
-.sheet{position:relative;z-index:2;background:#fbfbf8;padding:90px 22px 70px;margin-top:-6vh}
-.sheet::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:15px;background:conic-gradient(from 135deg at 50% 0,#fbfbf8 90deg,#0000 0) 50% 0/30px 15px}
-.in{max-width:900px;margin:0 auto}
-.in+.in{margin-top:90px}
-.in p{max-width:36em}
-dl{margin-bottom:80px;font-family:"Fragment Mono",monospace;font-size:17px}
-dl div{display:flex;justify-content:space-between;gap:6px 30px;padding:13px 0;border-bottom:2px dashed #1b1b1d}
-dl div:first-child{border-top:2px dashed #1b1b1d}
-dd{text-align:right}
-blockquote{margin:24px 0 0;padding:22px;border:3px solid #1b1b1d;font:20px/1.5 "Fragment Mono",monospace;max-width:none}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-button{background:#1b1b1d}
-button:hover{background:#444}
-.tiny{margin-top:40px}
-.tiny a{margin-right:20px}
+/* The rate board: enamel paint, a colour for each line. */
+.board{position:relative;z-index:3;background:#1f5b41;color:#f6efe0;padding:110px max(20px,calc(50% - 620px)) 100px;border-top:16px solid #f2c230;border-bottom:16px solid #f2c230}
+.board h2{font:400 clamp(40px,10.6vw,150px)/.95 Shrikhand,serif;color:#f4c62e;text-shadow:.012em .012em #0b2a1d,.024em .024em #0b2a1d,.036em .036em #0b2a1d,.048em .048em #0b2a1d,.06em .06em #0b2a1d;margin-bottom:.45em}
+.board ul{list-style:none}
+.board li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 40px;align-items:baseline;padding:10px 0 4px;border-bottom:3px solid #ffffff2e}
+.board b{font:400 clamp(27px,3.7vw,52px)/1.12 "Bowlby One",Impact,sans-serif;transform-origin:0 80%;transition:transform .25s}
+.board li:hover b{transform:rotate(-1deg) scale(1.03)}
+.board span{font-size:21px}
+.board li:nth-child(3n+1) b{color:#fff}
+.board li:nth-child(3n+2) b{color:#f4c62e}
+.board li:nth-child(3n) b{color:#f3a08f}
+.board li:nth-child(4n+2) b{font-family:"Oleo Script",cursive;font-weight:700;font-size:clamp(33px,4.6vw,64px)}
+/* Pasted posters. */
+.wall{position:relative;z-index:3;background:#d8b98a url(s/red_plaster_weathered_d.webp);background-size:700px;padding:100px max(20px,calc(50% - 620px)) 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:60px;align-items:start}
+.poster{padding:34px 34px 38px;box-shadow:0 2px 5px #0006}
+.poster h2{font:400 clamp(38px,4.6vw,66px)/1 "Bowlby One",Impact,sans-serif;letter-spacing:-.01em;margin-bottom:20px}
+.poster p+p{margin-top:14px}
+.how{background:#f0cf4a;transform:rotate(-1.6deg);font-size:21px}
+.call{background:#eee9dc;transform:rotate(.7deg);padding-bottom:0;font-size:19px}
+blockquote{margin:20px 0 0;padding:18px 20px 14px;border:3px solid #1a1a18;font-size:22px;line-height:1.4}
+.tabs{display:flex;margin:34px -34px 0;border-top:2px dashed #1a1a18}
+.tabs a{flex:1;height:178px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:600;font-size:15px;line-height:1.25;text-decoration:none;background:#eee9dc;border-right:1px solid #1a1a1866;transform-origin:50% 0;transform:rotate(var(--r));transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.tabs a:hover{transform:perspective(500px) rotateX(-28deg) rotate(calc(var(--r)*2));background:#f0cf4a}
+.tabs .gone{visibility:hidden}
+.tabs .torn{animation:tear .9s ease-in forwards}
+@keyframes tear{20%{transform:translateY(16px) rotate(8deg)}to{transform:translate(50px,110vh) rotate(150deg);visibility:hidden}}
+.tiny{grid-column:1/-1;font-weight:600}
+.tiny>*{display:inline-block;margin:0 22px 8px 0;padding:6px 10px 3px;background:#1a1a18;color:#f7f3e8}
+.tiny span{font-weight:400}
 @media(max-width:820px){
-header{padding:14px 16px}
-header nav{gap:16px}
-.stop{padding:0 16px;height:200vh;height:200svh}
-.stop>div,.first>div{width:auto;top:64px;padding-top:0}
-.first>div{padding-top:70px}
-.stop h2{margin-bottom:8px}
-.stop p{font-size:17px;line-height:1.4}
-.stop .go{margin-top:12px}
-.first label{margin-top:14px}
-input{height:52px}
-.sheet{padding:64px 16px 50px}
-dl div{flex-direction:column}
-dd{text-align:left}
+header nav{gap:14px;font-size:16px}
+header>*{padding:8px 12px 5px}
+header b{font-size:15px}
+.stop{height:200vh;height:200svh}
+.bill{top:auto;bottom:14px;left:12px;right:12px;width:auto;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,1.2,.4,1);padding:16px 18px 16px}
+.bill h1{font-size:23px;margin-bottom:6px}
+.bill h2{font-size:29px;margin-bottom:6px}
+.bill p{font-size:16.5px;line-height:1.32}
+.bill .go{margin-top:10px}
+label{margin:9px 0 3px}
+input{height:46px}
+.bill .hint{font-size:15px;margin-top:5px}
+.board{padding-top:70px;padding-bottom:70px}
+.board li{grid-template-columns:1fr;padding:12px 0 8px}
+.board span{font-size:18px}
+.wall{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:64px}
+.poster{padding:26px 22px 28px}
+.call{padding-bottom:0}
+.tabs{margin:28px -22px 0}
+.tabs a:nth-child(n+8){display:none}
 }
-/* Without WebGL, or when the visitor asks for less motion on an old browser. */
+/* Without WebGL. */
 .flat #scene{display:none}
-.flat .stop{height:auto;padding-top:60px;padding-bottom:20px}
-.flat .stop>div,.flat .first>div{position:static;width:auto;max-width:700px;padding:0}
+.flat .stop{height:auto;padding:70px 20px 0}
+.flat .bill{position:static;visibility:visible;opacity:1;width:auto;max-width:700px;margin:0 auto;transform:none}
 .flat .pic{display:block}
 .flat label,.flat input,.flat .hint{display:none}
-.flat .sheet{margin-top:70px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.flat .board{margin-top:70px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tabs a,.board b,.bill{transition:none}.tabs .torn{animation:none}}
+/* The first paper is readable before the street has loaded. */
+html:not(.ready):not(.flat) .first .bill{visibility:visible;transform:translate(8vw,24vh)}
+@media(max-width:820px){html:not(.ready):not(.flat) .first .bill{transform:none}}
