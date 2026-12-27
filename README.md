@@ -2,7 +2,7 @@
 
 Billing, shop management and delivery for a small grocery. Three web apps that share one set of data.
 
-Live demo: [billing](https://shop.graphmytrade.com/billing/), [shop management](https://shop.graphmytrade.com/stock/), [delivery](https://shop.graphmytrade.com/delivery/)
+Live demo: [billing](https://jinsongeorge.pages.dev/billing/), [shop management](https://jinsongeorge.pages.dev/stock/), [delivery](https://jinsongeorge.pages.dev/delivery/)
 
 ## What it does
 
@@ -38,14 +38,14 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 
 | Folder | What it is | How it works |
 | :--- | :--- | :--- |
-| [`invoice/`](https://shop.graphmytrade.com/invoice/) | Counterfoil, a free invoice maker | You type on the invoice itself. Writes the PDF in the browser with pdf-lib, keeps everything in the browser, works offline. Source in `invoice/src`, with tests for the sums |
-| [`hotel/`](https://shop.graphmytrade.com/hotel/) | Hotel room booking | Every room is under a sheet. Cloth simulation and embroidery in JavaScript, lit with Three.js. Source in `hotel/app.js` |
-| [`teeth/`](https://shop.graphmytrade.com/teeth/) | Landing page for a dentist | 3D teeth you can brush, made with Three.js. Source in `teeth/app.js` |
-| [`press/`](https://shop.graphmytrade.com/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |
-| [`knit/`](https://shop.graphmytrade.com/knit/) | Landing page for a wool brand | A WebGL shader draws every stitch. Scrolling unravels the page |
-| [`tiffin/`](https://shop.graphmytrade.com/tiffin/) | Lunch app for the phone | Three.js, installs from the browser, opens offline. Source in `tiffin/app.js` |
-| [`plot/`](https://shop.graphmytrade.com/plot/) | Landing page for architects | A pencil drawing turns into the photo on scroll. Plain JavaScript and CSS |
-| [`loaf/`](https://shop.graphmytrade.com/loaf/) | Landing page for a bakery | The loaf is cut on a canvas as you choose the slices. Plain JavaScript |
-| [`books/`](https://shop.graphmytrade.com/books/) | Landing page for a bookkeeper | A month crossed off by hand, one day left to book. Plain JavaScript and SVG |
+| [`invoice/`](https://jinsongeorge.pages.dev/invoice/) | Counterfoil, a free invoice maker | You type on the invoice itself. Writes the PDF in the browser with pdf-lib, keeps everything in the browser, works offline. Source in `invoice/src`, with tests for the sums |
+| [`hotel/`](https://jinsongeorge.pages.dev/hotel/) | Hotel room booking | Every room is under a sheet. Cloth simulation and embroidery in JavaScript, lit with Three.js. Source in `hotel/app.js` |
+| [`teeth/`](https://jinsongeorge.pages.dev/teeth/) | Landing page for a dentist | 3D teeth you can brush, made with Three.js. Source in `teeth/app.js` |
+| [`press/`](https://jinsongeorge.pages.dev/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |
+| [`knit/`](https://jinsongeorge.pages.dev/knit/) | Landing page for a wool brand | A WebGL shader draws every stitch. Scrolling unravels the page |
+| [`tiffin/`](https://jinsongeorge.pages.dev/tiffin/) | Lunch app for the phone | Three.js, installs from the browser, opens offline. Source in `tiffin/app.js` |
+| [`plot/`](https://jinsongeorge.pages.dev/plot/) | Landing page for architects | A pencil drawing turns into the photo on scroll. Plain JavaScript and CSS |
+| [`loaf/`](https://jinsongeorge.pages.dev/loaf/) | Landing page for a bakery | The loaf is cut on a canvas as you choose the slices. Plain JavaScript |
+| [`books/`](https://jinsongeorge.pages.dev/books/) | Landing page for a bookkeeper | A month crossed off by hand, one day left to book. Plain JavaScript and SVG |
 
 The companies are made up. Photos are from StockSnap (CC0) and fonts are open source (OFL).
