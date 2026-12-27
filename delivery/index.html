@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery app demo: dispatch map and rider screen</title>
+<meta name="description" content="Working demo of a local delivery app: see orders on a map, give them to riders, and mark them delivered from the rider screen.">
+<link rel="canonical" href="https://shop.graphmytrade.com/delivery/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="../assets/suite.css">
+<link rel="stylesheet" href="delivery.css">
+</head>
+<body>
+<header class="bar">
+  <strong>Marigold Grocers</strong>
+  <nav>
+    <a href="../billing/">Billing</a>
+    <a href="../stock/">Shop</a>
+    <a href="../delivery/" aria-current=page>Deliveries</a>
+  </nav>
+  <span class="right">Demo shop, sample data. <button class="text" data-reset>Reset</button></span>
+</header>
+
+<main class="dispatch">
+  <section class="side">
+    <div class="tabs" id="views">
+      <button data-view="desk" aria-pressed="true">Dispatch desk</button>
+      <button data-view="rider" aria-pressed="false">Rider screen</button>
+    </div>
+    <label class="field" id="riderWrap" hidden>Rider<select id="rider"></select></label>
+    <p id="count" class="soft"></p>
+    <div id="list"></div>
+  </section>
+  <div id="map" aria-label="Map of deliveries"></div>
+</main>
+
+<dialog id="doneBox" aria-labelledby="doneTitle">
+  <form class="stack" id="doneForm">
+    <h2 id="doneTitle"></h2>
+    <p id="doneText"></p>
+    <label class="field">Received by<input id="receiver" required maxlength="40"></label>
+    <div class="row end"><button class="btn" type="button" data-close>Back</button><button class="btn main">Delivered</button></div>
+  </form>
+</dialog>
+<script src="../assets/data.js"></script>
+<script src="../assets/leaflet/leaflet.js"></script>
+<script src="delivery.js"></script>
+</body>
+</html>

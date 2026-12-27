@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop management app demo: stock, sales, orders and accounts</title>
+<meta name="description" content="Working demo of a shop management app: sales by day, stock levels, supplier orders, prices and customer accounts, linked to the billing screen.">
+<link rel="canonical" href="https://shop.graphmytrade.com/stock/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/suite.css">
+<link rel="stylesheet" href="stock.css">
+</head>
+<body>
+<header class="bar">
+  <strong>Marigold Grocers</strong>
+  <nav>
+    <a href="../billing/">Billing</a>
+    <a href="../stock/" aria-current=page>Shop</a>
+    <a href="../delivery/">Deliveries</a>
+  </nav>
+  <span class="right">Demo shop, sample data. <button class="text" data-reset>Reset</button></span>
+</header>
+
+<main class="office">
+  <div class="tabs" id="views">
+    <button data-view="sales" aria-pressed="true">Sales</button>
+    <button data-view="products" aria-pressed="false">Products</button>
+    <button data-view="orders" aria-pressed="false">Supplier orders</button>
+    <button data-view="accounts" aria-pressed="false">Customer accounts</button>
+  </div>
+  <section id="page"></section>
+</main>
+
+<dialog id="editBox" aria-labelledby="editTitle">
+  <form class="stack" id="editForm">
+    <h2 id="editTitle"></h2>
+    <label class="field">Name<input name="name" required maxlength="60"></label>
+    <div class="pair">
+      <label class="field">Selling price, AED<input name="price" type="number" min="0.01" step="0.01" required></label>
+      <label class="field">Cost, AED<input name="cost" type="number" min="0" step="0.01" required></label>
+      <label class="field">In stock<input name="stock" type="number" min="0" step="any" required></label>
+      <label class="field">Reorder at<input name="low" type="number" min="0" step="any" required></label>
+      <label class="field">Unit<select name="unit"><option>kg</option><option>piece</option><option>pack</option><option>bottle</option><option>bag</option><option>box</option></select></label>
+      <label class="field">Category<select name="category"><option>Vegetables</option><option>Fruit</option><option>Dairy</option><option>Bakery</option><option>Pantry</option></select></label>
+      <label class="field">Supplier<select name="supplier"></select></label>
+      <label class="field">Barcode<input name="code" inputmode="numeric" required maxlength="20"></label>
+    </div>
+    <p class="bad" id="editError" role="alert"></p>
+    <div class="row end"><button class="btn" type="button" data-close>Cancel</button><button class="btn main">Save product</button></div>
+  </form>
+</dialog>
+
+<dialog id="payBox" aria-labelledby="payTitle">
+  <form class="stack" id="payForm">
+    <h2 id="payTitle"></h2>
+    <label class="field">Amount received, AED<input id="amount" type="number" min="0.01" step="0.01" required></label>
+    <div class="row end"><button class="btn" type="button" data-close>Cancel</button><button class="btn main">Record payment</button></div>
+  </form>
+</dialog>
+<script src="../assets/data.js"></script>
+<script src="stock.js"></script>
+</body>
+</html>

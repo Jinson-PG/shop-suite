@@ -1,0 +1,30 @@
+.office { max-width: 1240px; margin: 0 auto; padding: 12px 18px 50px; }
+.head { display: flex; gap: 12px 30px; align-items: end; justify-content: space-between; flex-wrap: wrap; margin: 22px 0 14px; }
+.head .search { width: 280px; margin: 0; }
+
+.figures { display: flex; gap: 18px 60px; flex-wrap: wrap; margin: 6px 0 26px; }
+.figures dt { color: var(--soft); }
+.figures dd { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.cols .pane > h2, .pane > .title { padding: 14px 14px 10px; }
+
+.week { display: grid; gap: 4px; padding: 0 14px 16px; }
+.week button { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; padding: 3px 0; border: 0; background: none; text-align: left; }
+.week .track { display: flex; align-items: center; gap: 9px; }
+.week .track i { display: block; height: 24px; min-width: 1px; background: #c4c4c4; border-radius: 0 3px 3px 0; }
+.week button:hover i { background: #999; }
+.week button[aria-pressed=true] i { background: var(--blue); }
+.week button[aria-pressed=true] { font-weight: 600; }
+
+.name { display: flex; align-items: center; gap: 12px; }
+.name img, .name .none { width: 42px; height: 42px; object-fit: cover; border-radius: 3px; background: var(--ground); }
+
+@media (max-width: 800px) {
+  .office { padding: 8px 14px 40px; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .head .search { width: 100%; }
+  .figures { gap: 14px 34px; }
+  .figures dd { font-size: 24px; }
+  th, td { padding: 9px 10px; }
+}

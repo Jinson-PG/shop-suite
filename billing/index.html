@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop billing app demo: counter sales, VAT receipts and change</title>
+<meta name="description" content="Working demo of a shop billing screen: search or scan, weigh, discount, take cash or card, print a VAT receipt and send the order for delivery.">
+<link rel="canonical" href="https://shop.graphmytrade.com/billing/">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/suite.css">
+<link rel="stylesheet" href="billing.css">
+</head>
+<body>
+<header class="bar">
+  <strong>Marigold Grocers</strong>
+  <nav>
+    <a href="../billing/" aria-current=page>Billing</a>
+    <a href="../stock/">Shop</a>
+    <a href="../delivery/">Deliveries</a>
+  </nav>
+  <span class="right">Demo shop, sample data. <button class="text" data-reset>Reset</button></span>
+</header>
+
+<main class="counter">
+  <section class="goods" aria-label="Products">
+    <div class="tools">
+      <div class="tabs" id="views">
+        <button data-view="sell" aria-pressed="true">New bill</button>
+        <button data-view="bills" aria-pressed="false">Past bills</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Name or barcode, then Enter" aria-label="Find a product by name or barcode" autocomplete="off">
+    </div>
+    <div id="sell">
+      <div class="tabs cats" id="cats"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="pane scroll" id="bills" hidden></div>
+  </section>
+
+  <aside class="bill" aria-label="Current bill">
+    <div class="bill-head"><h1 id="billNo"></h1><button class="text" id="clear">Clear</button></div>
+    <div class="lines" id="lines"></div>
+    <div class="sums">
+      <label class="disc">Discount <span><input id="discount" type="number" min="0" max="100" step="1" value="0" inputmode="numeric"> %</span></label>
+      <div id="sums" aria-live="polite"></div>
+      <div class="pay">
+        <button class="btn main" data-pay="Cash">Cash</button>
+        <button class="btn main" data-pay="Card">Card</button>
+        <button class="btn" data-pay="Account">On account</button>
+        <button class="btn" data-pay="Delivery">Deliver</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<button class="btn main" id="toBill" hidden></button>
+
+<dialog id="cashBox" aria-labelledby="cashTitle">
+  <form class="stack" id="cashForm">
+    <h2 id="cashTitle">Cash</h2>
+    <label class="field">Received, AED<input id="given" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+    <div class="row" id="notes"></div>
+    <p class="change" id="change" aria-live="polite"></p>
+    <div class="row end"><button class="btn" type="button" data-close>Back</button><button class="btn main">Finish bill</button></div>
+  </form>
+</dialog>
+
+<dialog id="whoBox" aria-labelledby="whoTitle">
+  <form class="stack" id="whoForm">
+    <h2 id="whoTitle">Customer</h2>
+    <label class="field">Customer<select id="who"></select></label>
+    <p class="soft" id="whoInfo"></p>
+    <label class="field" id="howWrap">Payment<select id="how"><option value="Cash">Cash at the door</option><option value="Card">Card, paid now</option></select></label>
+    <div class="row end"><button class="btn" type="button" data-close>Back</button><button class="btn main" id="whoOk"></button></div>
+  </form>
+</dialog>
+
+<dialog id="receiptBox" aria-label="Receipt">
+  <div id="receipt"></div>
+  <div class="row end"><button class="btn" id="print">Print</button><button class="btn main" data-close>Next customer</button></div>
+</dialog>
+<script src="../assets/data.js"></script>
+<script src="billing.js"></script>
+</body>
+</html>
