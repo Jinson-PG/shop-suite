@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twenty-Eight Dental | Brush them, then book</title>
+<meta name="description" content="A dentist with prices on the wall. Brush the teeth, tap the one that hurts and pick a time.">
+<link rel="canonical" href="https://shop.graphmytrade.com/teeth/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Open wide.">
+<meta property="og:description" content="Brush them, then tap the one that hurts.">
+<meta property="og:image" content="https://shop.graphmytrade.com/teeth/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="rammetto.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="teeth.css">
+</head>
+<body>
+<main>
+<section id="chair">
+<h1>Open<br>wide.</h1>
+<canvas id="mouth" aria-label="Two rows of teeth. Drag to brush them, tap one to see what it needs."></canvas>
+<div class="side"><p id="say">Brush these. Then tap the tooth that hurts.</p><p id="pc" aria-live="off"><b>0</b>% clean</p></div>
+<div class="quick" role="group" aria-label="What is wrong?"></div>
+<form id="card" hidden><button type="button" id="x" aria-label="Close">&times;</button><h2></h2><p class="what"></p><p class="cost"></p>
+<fieldset><legend>When?</legend><div class="days"></div><div class="hours"></div></fieldset>
+<label for="n">Your name</label><input id="n" autocomplete="name" maxlength="30" required><button class="go">Book the chair</button></form>
+<div id="ok" hidden><h2></h2><p></p><button class="go" type="button">Brush again</button></div>
+</section>
+<section id="paste">
+<svg id="tube" viewBox="0 0 1200 1500" aria-hidden="true"><g id="lines"></g><g id="cap"><path d="M-46-210h92l34-190c-60 14-100-14-160 0z" fill="#c5162e"/><path d="M-46-210h92v44h-92z" fill="#99091f"/><path d="M-30-166h60l-8 74h-44z" fill="#fff"/><path d="M-22-166h10v70h-6zM-2-166h10v72h-9z" fill="#d7e4df"/><path d="M-66-380c40-8 90 8 132 0" fill="none" stroke="#99091f" stroke-width="9"/><text x="0" y="-262" text-anchor="middle" transform="rotate(-90 0 -290)" fill="#fff" font-size="42" font-family="Rammetto">28</text></g></svg>
+<div class="p1"><h2>One price each</h2><ul id="prices"></ul></div>
+<div class="p2"><h2>It should not hurt</h2><p>Lift your left hand and we stop. No reason needed. Most people lift it once, to see if it works.</p></div>
+<div class="p3"><h2>Early, late, Saturday</h2><p>Monday to Friday 7:30 to 20:00. Saturday 9:00 to 14:00. If a tooth breaks on a Sunday, ring the bell upstairs.</p><a class="go" href="#chair">Back to the chair</a></div>
+<footer><p>Sample page by <a href="../work/">Jinson George</a>. Twenty-Eight Dental is not a real clinic and nothing is booked.</p></footer>
+</section>
+</main>
+<script src="teeth.min.js" defer></script>
+</body>
+</html>

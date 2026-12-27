@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noontin | Lunch in a steel tin</title>
+<meta name="description" content="Fill the tins, close the handle and send it to your desk. A lunch app you can put on your phone.">
+<link rel="canonical" href="https://shop.graphmytrade.com/tiffin/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f7d4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noontin">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta property="og:title" content="Noontin. Lunch in a steel tin.">
+<meta property="og:description" content="Fill the tins and close the handle.">
+<meta property="og:image" content="https://shop.graphmytrade.com/tiffin/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside><h2>Noontin</h2><p>Lunch in a steel tin. Scan this to open it on your phone, then add it to the home screen.</p><img src="qr.svg" width="190" height="190" alt="QR code for this page"><p class="note">Sample app by <a href="../work/">Jinson George</a>. No food is sent and nothing is charged.<br>Photos: StockSnap, CC0</p></aside>
+<main id="app" data-at="fill">
+<canvas id="table"></canvas>
+<header><h1>Noontin</h1><button id="back" hidden>Change food</button><button id="old">Past tins</button></header>
+<p id="hint">Swipe the front tin to change it</p>
+<section class="tray" id="fill">
+<div class="pick"><button id="prev" aria-label="Previous dish">&#8592;</button><div aria-live="polite"><h2 id="dish"></h2><p id="about"></p></div><button id="next" aria-label="Next dish">&#8594;</button></div>
+<div class="two"><button id="less" class="plain">Take tin out</button><button id="more" class="plain">Add a tin</button></div>
+<button id="shut" class="go"><span>Close the tins</span><b id="sum"></b></button>
+</section>
+<section class="tray" id="send" hidden>
+<h2>Where and when?</h2>
+<div class="chips" id="place" role="group" aria-label="Where"><button aria-pressed="true">My desk</button><button aria-pressed="false">The gate</button><button aria-pressed="false">A bench outside</button></div>
+<div class="chips" id="time" role="group" aria-label="When"><button aria-pressed="false">12:00</button><button aria-pressed="true">12:30</button><button aria-pressed="false">13:00</button><button aria-pressed="false">13:30</button></div>
+<p class="small">The steel goes back with the rider tomorrow. No bag, no box.</p>
+<button id="order" class="go"><span>Send my lunch</span><b id="sum2"></b></button>
+</section>
+<section class="tray" id="ride" hidden>
+<h2 id="now"></h2><p id="now2"></p>
+<ol id="steps"><li>Cooked</li><li>Tins closed</li><li>On the bicycle</li><li>With you</li></ol>
+<button id="open" class="go" disabled><span>Open the tins</span></button>
+</section>
+<section class="tray" id="past" hidden><h2>Past tins</h2><ul id="list"></ul><button class="go" id="close"><span>Back to the table</span></button></section>
+</main>
+<script src="app.min.js" defer></script>
+</body>
+</html>

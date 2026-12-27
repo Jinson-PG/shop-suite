@@ -33,3 +33,15 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 ## Services page
 
 `work/` is a street of shops in 3D, made with Three.js. Scrolling walks along the street and rolls the shutters up. Type a shop name and it is painted on the boards. The walls, road, roof and most objects are photo scans from [Poly Haven](https://polyhaven.com) (CC0). The fonts are open source (OFL). The source is `work/scene.js`. To build it: `npm i three esbuild`, then `npx esbuild work/scene.js --bundle --minify --format=iife --outfile=work/scene.min.js`.
+
+## Other projects here
+
+| Folder | What it is | How it works |
+| :--- | :--- | :--- |
+| [`hotel/`](https://shop.graphmytrade.com/hotel/) | Hotel room booking | Each window is a room. Plain JavaScript and CSS, tiles and sky drawn on canvas |
+| [`teeth/`](https://shop.graphmytrade.com/teeth/) | Landing page for a dentist | 3D teeth you can brush, made with Three.js. Source in `teeth/app.js` |
+| [`press/`](https://shop.graphmytrade.com/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |
+| [`knit/`](https://shop.graphmytrade.com/knit/) | Landing page for a wool brand | A WebGL shader draws every stitch. Scrolling unravels the page |
+| [`tiffin/`](https://shop.graphmytrade.com/tiffin/) | Lunch app for the phone | Three.js, installs from the browser, opens offline. Source in `tiffin/app.js` |
+
+The companies are made up. Photos are from StockSnap (CC0) and fonts are open source (OFL).

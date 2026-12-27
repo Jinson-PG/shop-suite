@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninefold Printing | Posters, boxes and books in four inks</title>
+<meta name="description" content="Ninefold prints posters, boxes and books. Scroll into a single dot of ink and see how it is done, then work out your own job.">
+<link rel="canonical" href="https://shop.graphmytrade.com/press/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Ninefold Printing. Look closer.">
+<meta property="og:description" content="Scroll into a single dot of ink.">
+<meta property="og:image" content="https://shop.graphmytrade.com/press/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="press.css">
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<header><a class="name" href="#top">Ninefold Printing</a><a href="#job">Price a job</a></header>
+<div class="plates" role="group" aria-label="Ink plates"><button aria-pressed="true" data-i="0">Cyan</button><button aria-pressed="true" data-i="1">Magenta</button><button aria-pressed="true" data-i="2">Yellow</button><button aria-pressed="true" data-i="3">Black</button></div>
+<p class="loupe" aria-hidden="true"><b id="mag">1</b>times</p>
+<main id="top">
+<section class="lv"><div class="cut"><h1>Look closer.</h1><p>We print posters, boxes and books with four inks. Scroll into one dot.</p></div></section>
+<section class="lv r"><div class="cut"><h2>Posters</h2><p>Up to 100 by 70 cm on one sheet. From 25 copies, dry and cut in three days.</p></div></section>
+<section class="lv"><div class="cut"><h2>Boxes</h2><p>Printed flat, creased, cut and glued here. We send you a blank one to fill before we print.</p></div></section>
+<section class="lv r"><div class="cut"><h2>Books</h2><p>Sewn in sections of sixteen pages, so they open flat and stay open.</p></div></section>
+<section class="lv last"><div class="cut"><h2>Your colour</h2><p>Bring the cloth, the tin or the leaf. We mix until the two match in daylight.</p></div></section>
+<section class="sheet" id="job">
+<h2>Price a job</h2>
+<form id="f">
+<fieldset><legend>What is it?</legend>
+<label><input type="radio" name="k" value="card" checked>Business card</label><label><input type="radio" name="k" value="post">Postcard</label><label><input type="radio" name="k" value="label">Round label</label><label><input type="radio" name="k" value="box">Small box</label><label><input type="radio" name="k" value="a3">A3 poster</label></fieldset>
+<fieldset class="inks"><legend>Inks</legend>
+<label><input type="radio" name="n" value="1">1</label><label><input type="radio" name="n" value="2">2</label><label><input type="radio" name="n" value="4" checked>4</label></fieldset>
+<label class="qty">How many? <output id="qo">500</output><input type="range" id="q" min="0" max="100" value="38"></label>
+</form>
+<div class="press"><canvas id="im" width="1200" height="840" aria-label="How the pieces sit on the printing sheet"></canvas></div>
+<div class="sum"><p id="say"></p><p class="cost" id="cost"></p><button id="copy" type="button">Copy this job</button></div>
+<footer><p>Sample site by <a href="../work/">Jinson George</a>. Ninefold is not a real company and prices are examples.</p><p>Photos: StockSnap, CC0</p></footer>
+</section>
+</main>
+<script src="press.js" defer></script>
+</body>
+</html>
