@@ -30,7 +30,7 @@ legend,label{padding:0;margin:10px 0 5px;display:block}
 #n{width:100%;height:50px;border:3px solid var(--deep);border-radius:12px;font:inherit;padding:2px 12px 0;color:var(--deep);background:#fff}
 .go{display:block;width:100%;background:var(--red);color:#fff;border-radius:16px;font:400 21px/1 Rammetto,Impact,sans-serif;letter-spacing:-.02em;padding:18px 20px;margin-top:14px;text-align:center;text-decoration:none}
 .go:hover{background:var(--deep)}
-#paste{position:relative;min-height:2300px;max-width:1300px;margin:0 auto;overflow:clip}
+#paste{position:relative;min-height:2220px;max-width:1300px;margin:0 auto;overflow:clip}
 #tube{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #paste h2{font:400 clamp(38px,5.4vw,78px)/.96 Rammetto,Impact,sans-serif;letter-spacing:-.045em;color:var(--red);margin-bottom:22px}
 #paste>div{position:absolute;z-index:2}
@@ -42,12 +42,25 @@ legend,label{padding:0;margin:10px 0 5px;display:block}
 #prices b{font:400 1.1em/1 Rammetto,Impact,sans-serif;letter-spacing:-.03em}
 #prices button{text-align:left;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 #prices button:hover{color:var(--red)}
-footer{position:absolute;bottom:20px;left:4%;right:48%;z-index:2}footer p{font-size:17px!important}a{color:inherit}
+footer{grid-column:1/-1;padding:24px 4% 26px;background:var(--deep);color:#fff}footer p{font-size:17px!important}a{color:inherit}
 @media(max-width:820px){
 h1{font-size:27vw;top:1vh}
 .side{top:auto;bottom:206px;right:14px;left:14px;width:auto;display:flex;justify-content:space-between;align-items:flex-end;text-align:left}.side p{font-size:18px}#say{max-width:190px}#pc b{font-size:38px}
 .quick{left:12px;right:12px;bottom:12px;max-width:none;gap:6px}
 .busy .side,.busy .quick{display:none}.quick button{font-size:16px;padding:10px 11px 8px}
 #card,#ok{right:12px;bottom:12px;padding:18px;border-radius:24px}.cost{font-size:30px}#card h2,#ok h2{font-size:25px}.what{font-size:17px}.go{padding:15px}
-#paste{min-height:2290px}footer{left:18px!important;right:18px!important}#paste>div{left:18px;right:18px;width:auto}.p1{top:90px}.p2{top:900px}.p3{top:1420px}#paste>div{background:var(--mint);box-shadow:0 0 0 12px var(--mint);border-radius:10px}
+#paste{min-height:2290px}#paste>div{left:18px;right:18px;width:auto}.p1{top:90px}.p2{top:900px}.p3{top:1420px}#paste>div{background:var(--mint);box-shadow:0 0 0 12px var(--mint);border-radius:10px}
 }
+
+/* The dentists stand in the glass by the sink. */
+#who{max-width:1300px;margin:0 auto;padding:60px 4% 110px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px 7%;align-items:end}
+#who h2,#where h2{grid-column:1/-1;font:400 clamp(38px,5.4vw,78px)/.96 Rammetto,Impact,sans-serif;letter-spacing:-.045em;color:var(--red)}
+.cup{position:relative;max-width:560px}.row{display:flex;justify-content:center;gap:2%;padding:30px 7% 0;overflow:hidden;height:min(520px,112vw)}
+.row button{flex:1;min-width:0;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.7,.5,1);transform:translateY(66px) rotate(var(--t,0deg));position:relative}.row button:first-child{--t:-6deg}.row button:last-child{--t:6deg}.row svg{display:block;width:100%;height:auto;overflow:visible}.row b{position:absolute;left:50%;top:62%;transform:translateX(-50%) rotate(-90deg);white-space:nowrap;font:400 19px/1 Rammetto,Impact,sans-serif;color:#0c3b36}.row button:nth-child(2) b{color:#fff}
+.row button:hover{transform:translateY(46px) rotate(var(--t,0deg))}.row button[aria-pressed=true]{transform:translateY(0) rotate(calc(var(--t,0deg)*.4))}
+.glass{position:absolute;left:2%;right:2%;bottom:0;height:38%;background:linear-gradient(90deg,#ffffff8c,#ffffff2e 12% 84%,#ffffff80);border:5px solid #fff;border-top-width:3px;border-radius:0 0 46px 46px;pointer-events:none}
+.bio h3{margin:0;font:400 46px/1 Rammetto,Impact,sans-serif;letter-spacing:-.04em}.bio p{margin-top:12px;font-size:23px}.bio .job{font-size:20px}.bio .go{display:inline-block;width:auto;margin-top:24px}.bio{min-height:330px}
+#where{background:#fff;display:grid;grid-template-columns:1.45fr 1fr;align-items:center}#map{height:560px;background:#e2f5ee;z-index:0}.addr{padding:50px 9% 50px 12%}.addr p{margin-top:18px;font-size:23px}.lk{display:grid;gap:12px;justify-items:start}.lk a{text-decoration-thickness:2px;text-underline-offset:5px;padding:6px 0}.lk a:hover{color:var(--red)}
+.pinn{background:var(--red);color:#fff;font:400 26px/62px Rammetto,Impact,sans-serif;text-align:center;border-radius:50% 50% 50% 8%;transform-origin:0 100%}
+@media(max-width:820px){#who{grid-template-columns:1fr;padding:30px 18px 70px}.row b{font-size:15px}.bio{min-height:0}.bio h3{font-size:36px;margin-top:20px}#where{grid-template-columns:1fr}#map{height:360px}.addr{padding:36px 18px 44px}#paste{min-height:2150px}}
+@media(prefers-reduced-motion:reduce){.row button{transition:none}}

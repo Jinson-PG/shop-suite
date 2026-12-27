@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaaS landing page with pricing and demo booking | Nightdesk, a sample by Jinson George</title>
+<meta name="description" content="An on-call tool that reads every alert at night and rings you only when it has to. Drag the moon and watch it work.">
+<link rel="canonical" href="https://jinsongeorge.pages.dev/nightdesk/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#14161b">
+<meta property="og:title" content="Nightdesk. It only wakes you if it has to.">
+<meta property="og:description" content="Drag the moon across the night. Dark mode ends when the sun comes up.">
+<meta property="og:image" content="https://jinsongeorge.pages.dev/nightdesk/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="a7.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"SaaS landing page","url":"https://jinsongeorge.pages.dev/nightdesk/","image":"https://jinsongeorge.pages.dev/nightdesk/og.jpg","inLanguage":"en","author":{"@type":"Person","name":"Jinson George","url":"https://jinsongeorge.pages.dev/"}}</script>
+<link rel="stylesheet" href="nightdesk.css">
+</head>
+<body>
+<section id="night">
+<canvas id="sky" aria-hidden="true"></canvas>
+<header><b>Nightdesk</b><nav><a href="#log">Last night</a><a href="#price">Prices</a><button id="mode" type="button">Skip to morning</button></nav></header>
+<div class="say"><h1>It only wakes you if it has to.</h1><p>Nightdesk reads every alert your servers send while you sleep. It sorts out the small ones and rings you for the real one.</p><a class="cta" href="#demo">Book a demo</a></div>
+<p id="tally" role="status"><b id="clock">22:00</b> <span id="num"></span></p>
+<input id="moon" type="range" min="0" max="540" value="70" aria-label="Time of night, drag from ten in the evening to seven in the morning">
+</section>
+<main>
+<section id="log"><h2>What it did last night</h2><p class="lead">Every decision comes with the reason, in the morning, in plain words. Disagree with one and it remembers.</p>
+<ol>
+<li><time>22:41</time><b>Disk at 71% on the reports server</b><span>Same as every Sunday. The backup clears it by two.</span><em>Left alone</em></li>
+<li><time>00:20</time><b>38 failed logins from one address</b><span>Blocked the address. Nobody got in.</span><em>Handled</em></li>
+<li><time>01:55</time><b>Checkout slow for four minutes</b><span>Added a server, watched it recover, took it away again.</span><em>Handled</em></li>
+<li class="up"><time>03:12</time><b>Card payments failing for everyone</b><span>Not something to guess about. Rang Meera with the three facts she needed.</span><em>Woke you</em></li>
+<li><time>05:30</time><b>Certificate runs out in 20 days</b><span>That can wait for coffee. It is first on today’s list.</span><em>Kept for morning</em></li>
+</ol></section>
+<section id="price"><div class="ph"><h2>Prices</h2><div class="per" role="group" aria-label="Billing"><button type="button" data-p="m" aria-pressed="true">Monthly</button><button type="button" data-p="y" aria-pressed="false">Yearly, two months free</button></div></div>
+<div class="wrap"><table><thead><tr><td></td><th scope="col">Solo<b data-m="19" data-y="190"></b><span>one person on call</span></th><th scope="col" class="mid">Team<b data-m="79" data-y="790"></b><span>up to ten people</span></th><th scope="col">Company<b data-m="290" data-y="2900"></b><span>everyone, every team</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Alerts read each month</th><td>10,000</td><td class="mid">250,000</td><td>No limit</td></tr>
+<tr><th scope="row">Rings your phone</th><td>Yes</td><td class="mid">Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Morning report</th><td>Email</td><td class="mid">Email, Slack, Teams</td><td>Email, Slack, Teams</td></tr>
+<tr><th scope="row">Fixes small things itself</th><td>No</td><td class="mid">If you allow it</td><td>If you allow it</td></tr>
+<tr><th scope="row">Takes turns between people</th><td>No</td><td class="mid">Yes</td><td>Yes, across time zones</td></tr>
+<tr><th scope="row">Runs on your own servers</th><td>No</td><td class="mid">No</td><td>Yes</td></tr>
+<tr class="pick"><td></td><td><a href="#demo" data-plan="Solo">Choose Solo</a></td><td class="mid"><a href="#demo" data-plan="Team">Choose Team</a></td><td><a href="#demo" data-plan="Company">Choose Company</a></td></tr>
+</tbody></table></div></section>
+<section id="demo"><div><h2>Book a demo</h2><p class="lead">Twenty minutes. Bring last week’s alerts and we will show you which ones would have rung.</p><p id="tz"></p></div>
+<form id="book" novalidate><div id="days" role="group" aria-label="Day"></div><div id="times" role="group" aria-label="Time"></div><label>Work email<input id="mail" type="email" autocomplete="email" placeholder="you@company.com"></label><button class="cta" type="submit">Book it</button><p id="ok" role="status"></p></form></section>
+<footer><p>Sample site by <a href="../">Jinson George</a>. Nightdesk is a made-up product, and so are last night’s numbers.</p></footer>
+</main>
+<script src="nightdesk.js" defer></script>
+</body>
+</html>

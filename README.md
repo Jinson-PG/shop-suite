@@ -38,9 +38,12 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 
 | Folder | What it is | How it works |
 | :--- | :--- | :--- |
+| [`lantern/`](https://jinsongeorge.pages.dev/lantern/) | Real estate website | A 3D building where only the flats for sale are lit. Filter by a sentence, photos, monthly payment calculator, WhatsApp. Three.js, source in `lantern/app.js` |
+| [`handley/`](https://jinsongeorge.pages.dev/handley/) | Home services website | Tap broken things on a wall and they become a quote request. Before and after slider, click to call. Plain JavaScript and CSS |
+| [`nightdesk/`](https://jinsongeorge.pages.dev/nightdesk/) | SaaS landing page | Drag the moon and dark mode becomes light. Pricing, plan comparison, demo calendar. Canvas 2D |
 | [`invoice/`](https://jinsongeorge.pages.dev/invoice/) | Counterfoil, a free invoice maker | You type on the invoice itself. Writes the PDF in the browser with pdf-lib, keeps everything in the browser, works offline. Source in `invoice/src`, with tests for the sums |
 | [`hotel/`](https://jinsongeorge.pages.dev/hotel/) | Hotel room booking | Every room is under a sheet. Cloth simulation and embroidery in JavaScript, lit with Three.js. Source in `hotel/app.js` |
-| [`teeth/`](https://jinsongeorge.pages.dev/teeth/) | Landing page for a dentist | 3D teeth you can brush, made with Three.js. Source in `teeth/app.js` |
+| [`teeth/`](https://jinsongeorge.pages.dev/teeth/) | Dental clinic website | 3D teeth you can brush, booking, dentists, map. Three.js and Leaflet. Source in `teeth/app.js` |
 | [`press/`](https://jinsongeorge.pages.dev/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |
 | [`knit/`](https://jinsongeorge.pages.dev/knit/) | Landing page for a wool brand | A WebGL shader draws every stitch. Scrolling unravels the page |
 | [`tiffin/`](https://jinsongeorge.pages.dev/tiffin/) | Lunch app for the phone | Three.js, installs from the browser, opens offline. Source in `tiffin/app.js` |

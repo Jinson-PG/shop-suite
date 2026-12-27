@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real estate website with EMI calculator | Lantern House, a sample by Jinson George</title>
+<meta name="description" content="A building where only the flats for sale have the light on. Set a budget, tap a window, see the photos and the monthly payment.">
+<link rel="canonical" href="https://jinsongeorge.pages.dev/lantern/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Lantern House. If the light is on, it is for sale.">
+<meta property="og:description" content="Set a budget and watch the lights go out.">
+<meta property="og:image" content="https://jinsongeorge.pages.dev/lantern/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="j5.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Real estate website","url":"https://jinsongeorge.pages.dev/lantern/","image":"https://jinsongeorge.pages.dev/lantern/og.jpg","inLanguage":"en","author":{"@type":"Person","name":"Jinson George","url":"https://jinsongeorge.pages.dev/"}}</script>
+<link rel="stylesheet" href="lantern.css">
+</head>
+<body>
+<section id="street">
+<canvas id="tower" aria-label="An apartment building at dusk. Lit windows are flats for sale."></canvas>
+<header><b>Lantern House</b><nav><a href="#homes">Homes</a><a href="#building">The building</a></nav></header>
+<div id="ask">
+<h1>If the light is on, it’s for sale.</h1>
+<p class="line">I need <select id="beds" aria-label="Bedrooms"><option value="any">any size</option><option value="0">a studio</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option><option value="3">3 bedrooms</option></select> for up to <output id="cap" for="max"></output></p>
+<input id="max" type="range" min="550000" max="2800000" step="25000" value="2600000" aria-label="Budget">
+<p id="left" role="status"></p>
+</div>
+<div id="tag" aria-hidden="true"></div>
+</section>
+<aside id="sheet" hidden role="dialog" aria-labelledby="fid">
+<button id="x" type="button" aria-label="Back to the building">&times;</button>
+<div class="ph"><div id="pics" tabindex="0" aria-label="Photos, swipe or tap"></div><span id="pn"></span></div>
+<div class="in">
+<h2 id="fid"></h2><p id="fpr"></p><p id="fsay"></p>
+<dl id="facts"></dl>
+<div class="act"><a id="wa" target="_blank" rel="noopener">Ask on WhatsApp</a><button id="call" type="button">Call us</button></div><p id="told" role="status"></p>
+<h3>What it costs each month</h3>
+<p id="emi"></p>
+<div id="split" aria-hidden="true"></div>
+<label>Deposit <b id="downv"></b><input id="down" type="range" min="10" max="60" step="5" value="20"></label>
+<label>Loan length <b id="yearsv"></b><input id="years" type="range" min="5" max="30" step="1" value="25"></label>
+<label>Interest <b id="ratev"></b><input id="rate" type="range" min="2" max="9" step="0.1" value="4.5"></label>
+<p id="int"></p>
+</div>
+</aside>
+<main>
+<section id="homes"><div class="top"><h2 id="count"></h2><div class="by" role="group" aria-label="Order"><button type="button" data-sort="f" aria-pressed="true">Highest floor</button><button type="button" data-sort="p" aria-pressed="false">Lowest price</button><button type="button" data-sort="m" aria-pressed="false">Most space</button></div></div>
+<ul id="rows"></ul><button id="more" type="button" hidden></button></section>
+<section id="building"><figure class="a"><img src="pool.webp" alt="Pool with loungers at the end of the day" width="1100" height="790" loading="lazy"><figcaption>The pool is on the third floor. Children until eight, then it goes quiet.</figcaption></figure><figure class="b"><img src="door.webp" alt="Entrance with a canopy and plants" width="700" height="940" loading="lazy"><figcaption>One entrance, with a person at the desk day and night.</figcaption></figure>
+<ul><li><b>56</b> homes on 14 floors</li><li><b>1</b> parking space each, two for the corner flats</li><li><b>9</b> minutes on foot to the train</li><li><b>2</b> lifts, and stairs with windows</li></ul></section>
+<footer><p>Sample site by <a href="../">Jinson George</a>. Lantern House is not a real building and the prices are made up. The monthly figure is a guide, a bank decides the real one.</p><p>Photos: StockSnap. Sky and concrete: Poly Haven. All CC0.</p></footer>
+</main>
+<script src="app.min.js" defer></script>
+</body>
+</html>
