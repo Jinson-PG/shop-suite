@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hale Bookkeeping</title>
+<meta name="description" content="Bookkeeping for small companies. One day a month is yours, we do the others.">
+<link rel="canonical" href="https://shop.graphmytrade.com/books/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Hale Bookkeeping">
+<meta property="og:description" content="Bookkeeping for small companies. One day a month is yours, we do the others.">
+<meta property="og:image" content="https://shop.graphmytrade.com/books/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="alegreya-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="books.css">
+</head>
+<body>
+<main>
+<div class="two">
+<div class="cal" id="cal"><h2 id="mon"></h2><div id="grid"></div></div>
+<div class="txt">
+<section class="top" data-d=""><p class="who">Hale Bookkeeping</p><h1>You take one day. We take the rest.</h1><p>Your books, wages and tax, done every month. You give us twenty minutes. Pick the day.</p>
+<form id="b"><div id="times" role="group" aria-label="Time"></div><button id="go"></button></form><p id="ok" role="status" hidden></p></section>
+<section data-d="1-5"><h2>First to fifth</h2><p>We match every payment to a bill. If one is missing, you get one message, not twenty.</p></section>
+<section data-d="6-14"><h2>Sixth to fourteenth</h2><p>We send your invoices, and we remind the people who forgot to pay you.</p></section>
+<section data-d="15-22"><h2>Middle of the month</h2><p>The tax return goes in, a week before it has to.</p></section>
+<section data-d="23-31"><h2>Last week</h2><p>Wages go out. You get one page that says what came in, what went out and what is left.</p></section>
+</div></div>
+<section class="price"><div><h2><label for="n">How many payments go in and out each month?</label></h2><input type="range" id="n" min="20" max="400" step="10" value="90"><p><output id="cnt"></output> payments</p></div><p class="big"><output id="eur"></output><small>a month, all of it included</small></p></section>
+<section class="desk"><img src="desk.webp" width="1500" height="1000" loading="lazy" alt="Two hands, one writing in a notebook and one on a calculator"><div><h2>Bring the shoebox</h2><p>If last year is still in a box, bring the box. We sort it once for a fixed price, and then you never see it again.</p><a href="#b">Pick your day</a></div></section>
+</main>
+<footer>Sample site by <a href="../work/">Jinson George</a>. Hale Bookkeeping is not a real company and no call is booked. Photo: StockSnap, CC0.</footer>
+<script src="books.js" defer></script>
+</body>
+</html>

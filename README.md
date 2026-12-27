@@ -43,5 +43,8 @@ Built by Jinson George. Photographs from StockSnap (CC0). Maps by OpenStreetMap 
 | [`press/`](https://shop.graphmytrade.com/press/) | Website for a printing company | A WebGL shader prints each photo in four inks. Has a price tool |
 | [`knit/`](https://shop.graphmytrade.com/knit/) | Landing page for a wool brand | A WebGL shader draws every stitch. Scrolling unravels the page |
 | [`tiffin/`](https://shop.graphmytrade.com/tiffin/) | Lunch app for the phone | Three.js, installs from the browser, opens offline. Source in `tiffin/app.js` |
+| [`plot/`](https://shop.graphmytrade.com/plot/) | Landing page for architects | A pencil drawing turns into the photo on scroll. Plain JavaScript and CSS |
+| [`loaf/`](https://shop.graphmytrade.com/loaf/) | Landing page for a bakery | The loaf is cut on a canvas as you choose the slices. Plain JavaScript |
+| [`books/`](https://shop.graphmytrade.com/books/) | Landing page for a bookkeeper | A month crossed off by hand, one day left to book. Plain JavaScript and SVG |
 
 The companies are made up. Photos are from StockSnap (CC0) and fonts are open source (OFL).

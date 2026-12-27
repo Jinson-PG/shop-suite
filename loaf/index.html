@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marrow Lane Bakery</title>
+<meta name="description" content="One good loaf, cut the way you like it. Order today, collect tomorrow.">
+<link rel="canonical" href="https://shop.graphmytrade.com/loaf/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Marrow Lane Bakery">
+<meta property="og:description" content="One good loaf, cut the way you like it. Order today, collect tomorrow.">
+<meta property="og:image" content="https://shop.graphmytrade.com/loaf/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="livvic-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="loaf.css">
+</head>
+<body>
+<main>
+<section id="cut">
+<p class="who">Marrow Lane Bakery</p>
+<h1>How do you<br>want it cut?</h1>
+<canvas id="c" role="img" aria-label="A round loaf of bread with rosemary on top"></canvas>
+<div class="pick"><fieldset id="how"><legend>Slices</legend></fieldset><fieldset id="size"><legend>Loaf</legend></fieldset></div>
+<form id="o"><p><span id="sum"></span><b id="price"></b></p><button>Keep one for me</button></form>
+<p id="ok" role="status" hidden></p>
+</section>
+<section class="dough"><img src="dough.webp" width="1500" height="1000" loading="lazy" alt="Hands lifting soft dough from a floured board"><div><h2>Flour, water, salt and twenty hours</h2><p>We mix at noon and bake at four in the morning. The wait does most of the work.</p></div></section>
+<section class="list"><h2>Also on the shelf</h2><ul><li>Rye, dark<b>€5.20</b></li><li>Olive bread<b>€5.60</b></li><li>Plaited milk loaf<b>€4.90</b></li><li>Six morning rolls<b>€3.60</b></li><li>Yesterday’s bread<b>€1.50</b></li></ul></section>
+<section class="open"><img src="hold.webp" width="1100" height="1540" loading="lazy" alt="Someone in a blue jumper holding a round loaf"><div><h2>Open at seven, closed when it is gone</h2><p>Tuesday to Saturday, 14 Marrow Lane. On Saturdays it is gone by eleven.</p><a href="#cut">Keep one for me</a></div></section>
+</main>
+<footer>Sample site by <a href="../work/">Jinson George</a>. This is not a real bakery and no order is sent. Photos: StockSnap, CC0.</footer>
+<script src="loaf.js" defer></script>
+</body>
+</html>
